@@ -1,0 +1,77 @@
+<aside class="w-[264px] min-w-[264px] overflow-hidden opacity-100 transition-all duration-300 ease-in-out" id="sidebar" aria-label="Sidebar navigation">
+  <div id="sidebar-inner" class="fixed top-0 left-0 w-[264px] h-full flex flex-col overflow-auto py-6 px-4 bg-white border-r border-slate-300">
+    <div class="mb-8">
+      <a href="/auth" class="min-h-9 inline-block focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
+        <span class="sr-only">Your Company</span>
+        <img src="https://readymadeui.com/readymadeui.svg" alt="Your Company" class="w-36 block" />
+      </a>
+    </div>
+
+    <nav id="primaryNav" class="flex-1 space-y-1" aria-label="Primary sidebar navigation">
+      <div>
+        <button type="button" aria-controls="dashboard-menu" aria-expanded="true" class="flex items-center gap-2.5 w-full text-sm text-slate-800 font-medium text-left hover:bg-slate-100 rounded-md px-3 py-2 collapsible-toggle">
+          <span class="flex-1">Dashboard</span><span class="arrow" aria-hidden="true">⌄</span>
+        </button>
+        <ul id="dashboard-menu" class="space-y-1 text-sm text-slate-600 font-medium px-3 my-1 max-h-[500px] overflow-hidden transition-all duration-300">
+          <li><a href="#top" class="block hover:bg-slate-100 rounded-md px-3 py-2">Overview</a></li>
+          <li><a href="#analytics" class="block hover:bg-slate-100 rounded-md px-3 py-2">Analytics</a></li>
+          <li><a href="#logistics" class="block hover:bg-slate-100 rounded-md px-3 py-2">Logistics</a></li>
+          <li><a href="#academy" class="block hover:bg-slate-100 rounded-md px-3 py-2">Academy</a></li>
+        </ul>
+      </div>
+      <div>
+        <button type="button" aria-controls="income-menu" aria-expanded="false" class="flex items-center gap-2.5 w-full text-sm text-slate-800 font-medium text-left hover:bg-slate-100 rounded-md px-3 py-2 collapsible-toggle">
+          <span class="flex-1">Income</span><span class="arrow -rotate-90" aria-hidden="true">⌄</span>
+        </button>
+        <ul id="income-menu" class="space-y-1 text-sm text-slate-600 font-medium px-3 my-1 max-h-0 overflow-hidden transition-all duration-300">
+          <li><a href="#earnings" class="block hover:bg-slate-100 rounded-md px-3 py-2">Earnings and taxes</a></li>
+          <li><a href="#refunds" class="block hover:bg-slate-100 rounded-md px-3 py-2">Refunds</a></li>
+        </ul>
+      </div>
+      <div>
+        <button type="button" aria-controls="actions-menu" aria-expanded="false" class="flex items-center gap-2.5 w-full text-sm text-slate-800 font-medium text-left hover:bg-slate-100 rounded-md px-3 py-2 collapsible-toggle">
+          <span class="flex-1">Actions</span><span class="arrow -rotate-90" aria-hidden="true">⌄</span>
+        </button>
+        <ul id="actions-menu" class="space-y-1 text-sm text-slate-600 font-medium px-3 my-1 max-h-0 overflow-hidden transition-all duration-300">
+          <li><a href="#profile" class="block hover:bg-slate-100 rounded-md px-3 py-2">Profile</a></li>
+          <li><a href="#settings" class="block hover:bg-slate-100 rounded-md px-3 py-2">Settings</a></li>
+        </ul>
+      </div>
+      <div>
+        <button type="button" aria-controls="posts-menu" aria-expanded="false" class="flex items-center gap-2.5 w-full text-sm text-slate-800 font-medium text-left hover:bg-slate-100 rounded-md px-3 py-2 collapsible-toggle">
+          <span class="flex-1">Posts</span><span class="arrow -rotate-90" aria-hidden="true">⌄</span>
+        </button>
+        <ul id="posts-menu" class="space-y-1 text-sm text-slate-600 font-medium px-3 my-1 max-h-0 overflow-hidden transition-all duration-300">
+          <li><a href="#help" class="block hover:bg-slate-100 rounded-md px-3 py-2">Help center</a></li>
+          <li><a href="#article" class="block hover:bg-slate-100 rounded-md px-3 py-2">Article</a></li>
+          <li><a href="#education" class="block hover:bg-slate-100 rounded-md px-3 py-2">Education</a></li>
+        </ul>
+      </div>
+      <div>
+        <button type="button" aria-controls="information-menu" aria-expanded="false" class="flex items-center gap-2.5 w-full text-sm text-slate-800 font-medium text-left hover:bg-slate-100 rounded-md px-3 py-2 collapsible-toggle">
+          <span class="flex-1">Information</span><span class="arrow -rotate-90" aria-hidden="true">⌄</span>
+        </button>
+        <ul id="information-menu" class="space-y-1 text-sm text-slate-600 font-medium px-3 my-1 max-h-0 overflow-hidden transition-all duration-300">
+          <li><a href="#audience" class="block hover:bg-slate-100 rounded-md px-3 py-2">Audience</a></li>
+          <li><a href="#posts" class="block hover:bg-slate-100 rounded-md px-3 py-2">Posts</a></li>
+          <li><a href="#schedules" class="block hover:bg-slate-100 rounded-md px-3 py-2">Schedules</a></li>
+        </ul>
+      </div>
+      <div>
+        <button type="button" aria-controls="account-menu" aria-expanded="false" class="flex items-center gap-2.5 w-full text-sm text-slate-800 font-medium text-left hover:bg-slate-100 rounded-md px-3 py-2 collapsible-toggle">
+          <span class="flex-1">Account</span><span class="arrow -rotate-90" aria-hidden="true">⌄</span>
+        </button>
+        <ul id="account-menu" class="space-y-1 text-sm text-slate-600 font-medium px-3 my-1 max-h-0 overflow-hidden transition-all duration-300">
+          <li><a href="#profile" class="block hover:bg-slate-100 rounded-md px-3 py-2">Profile</a></li>
+          <li><a href="#settings" class="block hover:bg-slate-100 rounded-md px-3 py-2">Settings</a></li>
+          <li><a href="#help" class="block hover:bg-slate-100 rounded-md px-3 py-2">Help center</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <a href="#profile" class="flex flex-wrap items-center gap-4 rounded-md mt-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+      <img src="https://readymadeui.com/team-2.webp" class="w-10 h-10 rounded-md border border-slate-300" alt="User avatar" />
+      <div><p class="text-sm text-slate-800 font-medium">John Doe</p><p class="text-xs text-slate-500 mt-0.5">Active free account</p></div>
+    </a>
+  </div>
+</aside>

@@ -1,0 +1,33 @@
+<header class="flex py-2 sticky top-0 w-full bg-white border-b border-slate-300 px-6 min-h-[68px] z-20" aria-label="Page header">
+  <div class="flex flex-wrap items-center gap-4 w-full">
+    <button type="button" aria-controls="sidebar" aria-expanded="true" id="toggleSidebar" class="cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded" title="Toggle sidebar">
+      <span class="sr-only">Toggle sidebar menu</span>
+      <svg xmlns="http://www.w3.org/2000/svg" class="size-[18px] fill-slate-900" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M.13 17.05a1.41 1.41 0 0 1 1.41-1.41H10a1.41 1.41 0 1 1 0 2.82H1.54a1.41 1.41 0 0 1-1.41-1.41zm0-14.1a1.41 1.41 0 0 1 1.41-1.41h16.92a1.41 1.41 0 1 1 0 2.82H1.54A1.41 1.41 0 0 1 .13 2.95zm0 7.05a1.41 1.41 0 0 1 1.41-1.41h16.92a1.41 1.41 0 1 1 0 2.82H1.54A1.41 1.41 0 0 1 .13 10z" clip-rule="evenodd" /></svg>
+    </button>
+    <h1 class="text-xl text-slate-900 font-bold" data-component-title>Page</h1>
+
+    <div class="flex items-center flex-wrap gap-4 ml-auto">
+      <div class="relative max-w-xs place-content-center" id="searchWrapper">
+        <form role="search" id="searchBox" class="flex items-center gap-2.5 px-3 py-2.5 rounded-md bg-white max-lg:hidden outline-1 -outline-offset-1 outline-slate-300 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-blue-600">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192.904 192.904" class="size-4 fill-slate-400" aria-hidden="true"><path d="m190.707 180.101-47.078-47.077c11.702-14.072 18.752-32.142 18.752-51.831C162.381 36.423 125.959 0 81.191 0 36.422 0 0 36.423 0 81.193c0 44.767 36.422 81.187 81.191 81.187 19.688 0 37.759-7.049 51.831-18.751l47.079 47.078a7.474 7.474 0 0 0 5.303 2.197 7.498 7.498 0 0 0 5.303-12.803zM15 81.193C15 44.694 44.693 15 81.191 15c36.497 0 66.189 29.694 66.189 66.193 0 36.496-29.692 66.187-66.189 66.187C44.693 147.38 15 117.689 15 81.193z" /></svg>
+          <input type="search" placeholder="Search..." class="text-sm text-slate-900 w-full outline-none bg-transparent" />
+        </form>
+        <button type="button" id="searchToggle" aria-label="Open search" class="lg:hidden rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 right-2">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192.904 192.904" class="size-[18px] fill-slate-600" aria-hidden="true"><path d="m190.707 180.101-47.078-47.077c11.702-14.072 18.752-32.142 18.752-51.831C162.381 36.423 125.959 0 81.191 0 36.422 0 0 36.423 0 81.193c0 44.767 36.422 81.187 81.191 81.187 19.688 0 37.759-7.049 51.831-18.751l47.079 47.078a7.474 7.474 0 0 0 5.303 2.197 7.498 7.498 0 0 0 5.303-12.803zM15 81.193C15 44.694 44.693 15 81.191 15c36.497 0 66.189 29.694 66.189 66.193 0 36.496-29.692 66.187-66.189 66.187C44.693 147.38 15 117.689 15 81.193z" /></svg>
+        </button>
+      </div>
+
+      <div class="relative w-max flex flex-col">
+        <button type="button" id="dropdown-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="dropdown-menu" class="border border-slate-300 rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+          <img src="https://readymadeui.com/team-1.webp" alt="Profile" class="size-9 rounded-full" />
+        </button>
+        <ul id="dropdown-menu" aria-labelledby="dropdown-toggle" class="hidden absolute right-0 top-full mt-2 p-2 space-y-0.5 min-w-48 w-full text-slate-800 text-sm font-medium bg-white border border-slate-300 rounded-md shadow-lg z-20 overflow-hidden origin-top-right animate-scale-in">
+          <li><a href="#profile" class="dropdown-item block w-full p-2 rounded-md hover:bg-slate-100">My Profile</a></li>
+          <li><a href="#settings" class="dropdown-item block w-full p-2 rounded-md hover:bg-slate-100">Account Settings</a></li>
+          <li><a href="#billing" class="dropdown-item block w-full p-2 rounded-md hover:bg-slate-100">Billing &amp; Payments</a></li>
+          <li><a href="/api/auth/logout" class="dropdown-item block w-full p-2 rounded-md hover:bg-slate-100">Logout</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>

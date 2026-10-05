@@ -9,13 +9,14 @@ const cookieOptions = {
     maxAge: 24 * 60 * 60 * 1000
 };
 
+////////////////////// AUTH  FOR REGISER ////////////
 export const register = async (req, res) => {
-    const { email, user_name, password, confirPass } = await req.body;
+    const { email, username, password, confirPass } = await req.body;
 
     const missing = [];
     if (email === undefined, email === '', email === null) missing.push['email']
     if (password === undefined, password === '', password === null) missing.push['password']
-    if (user_name === undefined, user_name === '', user_name === null) missing.push['user_name']
+    if (username === undefined, user_name === '', user_name === null) missing.push['user_name']
     if (confirPass === undefined, confirPass === '', confirPass === null) missing.push['confirPass']
 
     if (missing.length > 0) {
@@ -38,7 +39,7 @@ export const register = async (req, res) => {
     try {
         db.query(
             'SELECT email, username FROM users WHERE email = ? AND username = ?',
-            [email, user_name],
+            [email, username],
 
             async (err, results) => {
                 if (err) {
@@ -56,7 +57,7 @@ export const register = async (req, res) => {
 
                 db.query(
                     "INSERT INTO users (email, username, password_hash) VALUES ( ?, ?, ?)",
-                    [email, user_name, hashedPassword],
+                    [email, username, hashedPassword],
                     (err, results) => {
                         if (err) {
                             return res.status(500).json({
@@ -64,19 +65,19 @@ export const register = async (req, res) => {
                                 message: "Error creating the user"
                             })
                         }
-                        const user = { id: results.inserId, email, user_name };
+                        const user = { id: results.inserId, email, username };
 
                         const token = generateToken(user);
 
                         res.cookie('token', token, cookieOptions);
 
-                        return res.status(201).jsin({
+                        return res.status(201).json({
                             success: true,
                             message: "User created Successfully",
                             user: {
                                 id: user.id,
                                 user_name: user.name,
-                                email: user_name.email
+                                email: username.email
                             },
                             token: token
                         });
@@ -91,4 +92,58 @@ export const register = async (req, res) => {
             message: "Error connecting to the database"
         })
     }
+}
+
+/////////////////////// AUTH FOR LOGIN ///////////////
+
+export const login = async (req, res) => {
+    const { email, password } = req.body;
+
+    const missing = [];
+
+    if (email == undefined, email == null, email == '') missing.push('email');
+    if (password == undefined, password == null, password == '') missing.push('password');
+
+    if (missing.length > 0) {
+        return res.status(409).json({
+            succes: false,
+            message: "All fields are requried",
+            fields: missing
+        })
+    }
+
+    try {
+        db.query(
+            "SELECT email, id, password_hash, username FROM users WHERE email = ?",
+            [email],
+            async (err, results) => {
+                if (err) {
+                    return res.status(500).json({
+                        success: false,
+                        message: "Database Error"
+                    });
+                }
+                const user = results.row[0];
+
+                const checkPassword = await bcrypt.compare(password, user.password_hash);
+
+                const token = generateToken(user);
+
+                res.cookie('token', token, cookieOptions);
+
+                return res.status(200).json({
+                    success: true,
+                    message: "Login Successful"
+                });
+            }
+        )
+
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: "Internal Server Error"
+        })
+    }
+
+
 }

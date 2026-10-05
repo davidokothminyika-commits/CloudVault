@@ -4,6 +4,7 @@ import express from 'express';
 const router = express.Router();
 
 // router.get('/files', getFiles);
-// router.post('/upload', uploadFile);
+// router.post('/upload', verifyToken, uploadFile);
+// router.get('/dashboard', verifyToken,)
 
 export default router;

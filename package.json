@@ -4,13 +4,12 @@
   "description": "",
   "main": "src/server.js",
   "scripts": {
-  "test": "node --test",
+    "test": "node --test",
     "tailwind:watch": "npx @tailwindcss/cli -i ./public/src/input.css -o ./public/dist/output.css --watch",
     "server": "nodemon ./src/server.js",
     "dev": "concurrently \"npm run tailwind:watch\" \"npm run server\"",
     "build": "npx @tailwindcss/cli -i ./public/src/input.css -o ./public/dist/output.css --minify"
-  }
-,
+  },
   "keywords": [],
   "type": "module",
   "devDependencies": {
@@ -23,7 +22,7 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.5",
     "express": "^5.2.1",
-    "jwt": "^0.2.0",
+    "jsonwebtoken": "^9.0.3",
     "multer": "^2.4.0",
     "mysql2": "^3.24.5"
   },

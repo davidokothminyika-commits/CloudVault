@@ -3,9 +3,14 @@ import cors from 'cors';
 import express from 'express';
 import path from 'path';
 import { testConnection } from './config/db.js';
+import { verifyToken } from './middleware/auth.middleware.js';
 import apiRoutes from './routes/index.js';
 
 
+// db.connect((err) => {
+//     if (err) throw err;
+//     console.log("Database connected successfully");
+// });
 const PORT = process.env.PORT || 3000;
 const host = process.env.HOST || 'localhost';
 const dbName = process.env.DB_NAME || 'uploadFiles';
@@ -37,20 +42,33 @@ async function startServer() {
 
     app.use(express.static(publicDir));
 
-    const pages = {
-        '/': 'index.html',
-        '/dashborad': 'dashboard.html',
-        '/upload': 'upload.html',
-        '/files': 'files.html',
-        '/login': '/pages/auth/login.html',
-        '/register': '/pages/auth/register.html'
-    }
 
-    for (const [route, filename] of Object.entries(pages)) {
-        app.get(route, (req, res) => {
-            res.sendFile(path.join(publicDir, filename));
-        });
-    }
+
+    const protecteed = false;
+    // 1. Define your pages and their protection level
+    const pages = [
+        { route: '/', filename: 'index.html', protecteed: false },
+        { route: '/dashboard', filename: 'dashboard.html', protecteed: true },
+        { route: '/upload', filename: 'upload.html', protecteed: true },
+        { route: '/files', filename: 'files.html', protecteed: true },
+        { route: '/login', filename: '/pages/auth/login.html', protecteed: false },
+        { route: '/register', filename: '/pages/auth/register.html', protecteed: false }
+    ];
+
+    // 2. Loop through and dynamically apply the protection middleware
+    pages.forEach(({ route, filename, protecteed }) => {
+        if (protecteed) {
+            // Protected routes run through requireAuth first
+            app.get(route, verifyToken, (req, res) => {
+                res.sendFile(path.join(publicDir, filename));
+            });
+        } else {
+            // Public routes are served directly
+            app.get(route, (req, res) => {
+                res.sendFile(path.join(publicDir, filename));
+            });
+        }
+    });
 
     const server = app.listen(PORT, () => {
         console.log('');

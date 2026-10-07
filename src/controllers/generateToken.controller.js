@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 
 export const generateToken = (user) => {
 
-    const token = jwt.sign(
+    return jwt.sign(
         {
             userid: user.id,
             userName: user.username,

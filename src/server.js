@@ -44,31 +44,50 @@ async function startServer() {
 
 
 
-    const protecteed = false;
     // 1. Define your pages and their protection level
-    const pages = [
-        { route: '/', filename: 'index.html', protecteed: false },
-        { route: '/dashboard', filename: 'dashboard.html', protecteed: true },
-        { route: '/upload', filename: 'upload.html', protecteed: true },
-        { route: '/files', filename: 'files.html', protecteed: true },
-        { route: '/login', filename: '/pages/auth/login.html', protecteed: false },
-        { route: '/register', filename: '/pages/auth/register.html', protecteed: false }
+    const publicPages = [
+        { route: '/', filename: '/index.html' },
+        { route: '/upload', filename: 'upload.html' },
+        { route: '/login', filename: '/pages/auth/login.html' },
+        { route: '/register', filename: '/pages/auth/register.html' }
     ];
 
-    // 2. Loop through and dynamically apply the protection middleware
-    pages.forEach(({ route, filename, protecteed }) => {
-        if (protecteed) {
-            // Protected routes run through requireAuth first
-            app.get(route, verifyToken, (req, res) => {
-                res.sendFile(path.join(publicDir, filename));
-            });
-        } else {
-            // Public routes are served directly
-            app.get(route, (req, res) => {
-                res.sendFile(path.join(publicDir, filename));
-            });
-        }
+    const protectedPages = [
+        { route: '/dashboard', filename: 'index.html' },
+        { route: '/files', filename: 'files.html' }
+    ];
+
+    publicPages.forEach(({ route, filename }) => {
+        app.get(route, (req, res) => {
+            const cleanFilename = filename.startsWith('/') ? filename.substring(1) : filename;
+            const absolutePath = path.resolve(publicDir, cleanFilename);
+
+            res.sendFile(absolutePath);
+        });
     });
+
+    protectedPages.forEach(({ route, filename }) => {
+        app.get(route, verifyToken, (req, res) => {
+            const cleanFilename = filename.startsWith('/') ? filename.substring(1) : filename;
+            const absolutePath = path.resolve(publicDir, cleanFilename);
+
+            res.sendFile(absolutePath);
+        });
+
+    });
+    // publicPages.forEach(({ route, filename }) => {
+    //     // if (protecteed) {verifyToken
+    //     //     // Protected routes run through requireAuth first
+    //     //     app.get(route, verifyToken, (req, res) => {
+    //     //         res.sendFile(path.join(publicDir, filename));
+    //     //     });
+    //     // } else {
+    //     // Public routes are served directly
+    //     app.get(route, (req, res) => {
+    //         res.sendFile(path.join(publicDir, filename));
+    //     });
+    // }
+    // });
 
     const server = app.listen(PORT, () => {
         console.log('');

@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt';
 import db from '../config/db.js';
-import { generateToken } from './generateToken.controller.js';
+import { generateRefreshToken, generateToken } from './generateToken.controller.js';
 
 const cookieOptions = {
     httpOnly: true,
@@ -82,8 +82,8 @@ export const login = async (req, res) => {
 
     const missing = [];
 
-    if (email == undefined || email == null || email == '') missing.push('email');
-    if (password == undefined || password == null || password == '') missing.push('password');
+    if (email == undefined || email == null || email == "") missing.push('email');
+    if (password == undefined || password == null || password == "") missing.push('password');
 
     if (missing.length > 0) {
         return res.status(409).json({
@@ -99,6 +99,7 @@ export const login = async (req, res) => {
             [email],
             async (err, results) => {
                 if (err) {
+                    console.error(err.message);
                     return res.status(500).json({
                         success: false,
                         message: "Database Error"
@@ -116,21 +117,35 @@ export const login = async (req, res) => {
                 const checkPassword = await bcrypt.compare(password, user.password_hash);
 
                 if (!checkPassword) {
-                    return res.status(401).json({ success: false, message: "Invalid email or password" });
+                    return res.status(401).json({
+                        success: false,
+                        message: "Invalid email or password"
+                    });
                 }
 
                 const token = generateToken(user);
+                const refreshtoken = generateRefreshToken(user);
 
                 res.cookie('token', token, cookieOptions);
+                res.cookie('refreshToken', refreshtoken,
+                    {
+                        httpOnly: true,
+                        secure: process.env.NODE_ENV === "Production",
+                        samesite: "secure",
+                        maxAge: 7 * 24 * 60 * 60 * 1000 /// 7days valid
+                    }
+                );
 
                 return res.status(200).json({
                     success: true,
                     message: "Login Successful"
                 });
+
             }
         )
 
     } catch (err) {
+        console.error(err.message);
         return res.status(500).json({
             success: false,
             message: "Internal Server Error"

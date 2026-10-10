@@ -1,6 +1,8 @@
 const componentPaths = {
     header: "/components/header.html",
     sidebar: "/components/sidebar.html",
+    "profile-info-modal": "/components/profile/profile-info-modal.html",
+    "profile-address-modal": "/components/profile/profile-address-modal.html",
 };
 
 export async function loadComponents(root = document) {

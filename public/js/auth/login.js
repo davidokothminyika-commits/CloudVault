@@ -1,35 +1,34 @@
 document.getElementById("login-form").addEventListener("submit", async function (event) {
     event.preventDefault();
-    const form = this;
 
-    const email = document.getElementById("email");
-    const password = document.getElementById("password");
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
     const signInBtn = document.getElementById("signInBtn");
 
     signInBtn.disabled = true;
     signInBtn.textContent = "Signing You In...";
 
     try {
-        const response = await fetch("/api/login", {
-            method: 'POST',
+        const response = await fetch("/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                email: email,
-                password: password
+                email,
+                password
             })
         });
 
         const data = await response.json();
 
-        if (data.success) {
-            window.location.href = ('/dashboard');
+        if (response.ok && data.success) {
+            window.location.assign("/dashboard");
+        } else {
+            window.alert(data.message || "Unable to sign in.");
         }
 
     } catch (error) {
         console.error(error.message);
-        res.status(500).json({
-            success: false,
-            message: "Unable to reach the servers"
-        });
+        window.alert("Unable to reach the server. Please try again.");
     } finally {
         signInBtn.disabled = false;
         signInBtn.textContent = "Sign in";

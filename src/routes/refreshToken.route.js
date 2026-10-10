@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import { generateToken } from '../controllers/auth.controller.js';
+import { generateToken } from '../controllers/generateToken.controller.js';
 
 export const refreshAccessToken = (req, res) => {
     const refreshToken = req.cookies.refreshToken;

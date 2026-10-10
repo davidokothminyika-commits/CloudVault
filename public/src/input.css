@@ -1,1 +1,35 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark #sidebar-inner {
+	background-color: #111827;
+	border-color: #1f2937;
+}
+
+.dark #sidebar-inner nav button,
+.dark #sidebar-inner nav > div > a {
+	color: #e5e7eb;
+}
+
+.dark #sidebar-inner nav ul {
+	color: #9ca3af;
+}
+
+.dark #sidebar-inner nav a:hover,
+.dark #sidebar-inner nav button:hover,
+.dark #sidebar-inner > a:last-child:hover {
+	background-color: #1f2937;
+}
+
+.dark #sidebar-inner > a:last-child img {
+	border-color: #374151;
+}
+
+.dark #sidebar-inner > a:last-child p:first-child {
+	color: #e5e7eb;
+}
+
+.dark #sidebar-inner > a:last-child p:last-child {
+	color: #9ca3af;
+}

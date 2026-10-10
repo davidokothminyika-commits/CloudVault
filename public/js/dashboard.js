@@ -1,19 +1,10 @@
-import {
-    initActiveNav,
-    initBackToTop,
-    initScrollReveal,
-    initScrollState,
-    initSmoothAnchors,
-} from "./animations.js";
 import { loadComponents } from "./components.js";
 
 await loadComponents();
 
-initScrollReveal();
-initSmoothAnchors();
-initScrollState(document.querySelector("header"));
-initActiveNav(document.getElementById("primaryNav"));
-initBackToTop(document.getElementById("backToTop"));
+document.getElementById("backToTop")?.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+});
 
 const sidebarToggle = document.getElementById("toggleSidebar");
 const sidebar = document.getElementById("sidebar");

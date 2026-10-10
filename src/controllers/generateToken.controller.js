@@ -15,12 +15,14 @@ export const generateToken = (user) => {
     );
 };
 
-export const generaterefreshToken = (user) => {
+export const generateRefreshToken = (user) => {
+    const secret = process.env.JWT_REFRESH_TOKEN_SECRET || process.env.JWT_SECRET;
+
     return jwt.sign(
         {
-            userId: user.Id
+            userId: user.id
         },
-        process.env.JWT_REFRESH_TOKEN_SECRET,
+        secret,
         {
             expiresIn: "7d"
         }

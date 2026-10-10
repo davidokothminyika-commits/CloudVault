@@ -78,7 +78,7 @@ export const register = async (req, res) => {
 /////////////////////// AUTH FOR LOGIN ///////////////
 
 export const login = async (req, res) => {
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
 
     const missing = [];
 
@@ -87,62 +87,50 @@ export const login = async (req, res) => {
 
     if (missing.length > 0) {
         return res.status(409).json({
-            succes: false,
+            success: false,
             message: "All fields are requried",
             fields: missing
         })
     }
 
     try {
-        db.query(
+        const [results] = await db.query(
             "SELECT email, id, password_hash, username FROM users WHERE email = ?",
-            [email],
-            async (err, results) => {
-                if (err) {
-                    console.error(err.message);
-                    return res.status(500).json({
-                        success: false,
-                        message: "Database Error"
-                    });
-                }
-                const user = results && results[0];
+            [email]
+        );
+        const user = results[0];
 
-                if (!user) {
-                    return res.status(401).json({
-                        success: false,
-                        message: "Invalid email or password."
-                    })
-                }
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password."
+            });
+        }
 
-                const checkPassword = await bcrypt.compare(password, user.password_hash);
+        const checkPassword = await bcrypt.compare(password, user.password_hash);
 
-                if (!checkPassword) {
-                    return res.status(401).json({
-                        success: false,
-                        message: "Invalid email or password"
-                    });
-                }
+        if (!checkPassword) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password"
+            });
+        }
 
-                const token = generateToken(user);
-                const refreshtoken = generateRefreshToken(user);
+        const token = generateToken(user);
+        const refreshtoken = generateRefreshToken(user);
 
-                res.cookie('token', token, cookieOptions);
-                res.cookie('refreshToken', refreshtoken,
-                    {
-                        httpOnly: true,
-                        secure: process.env.NODE_ENV === "Production",
-                        samesite: "secure",
-                        maxAge: 7 * 24 * 60 * 60 * 1000 /// 7days valid
-                    }
-                );
+        res.cookie('token', token, cookieOptions);
+        res.cookie('refreshToken', refreshtoken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge: 7 * 24 * 60 * 60 * 1000
+        });
 
-                return res.status(200).json({
-                    success: true,
-                    message: "Login Successful"
-                });
-
-            }
-        )
+        return res.status(200).json({
+            success: true,
+            message: "Login Successful"
+        });
 
     } catch (err) {
         console.error(err.message);

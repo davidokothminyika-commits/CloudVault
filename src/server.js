@@ -35,7 +35,7 @@ async function startServer() {
 
     app.use(cookieParser(process.env.COOKIE_SECRET));
 
-    app.use('/api', apiRoutes);
+    app.use('/auth', apiRoutes);
 
     const environment = process.env.NODE_ENV || 'development';
     const publicDir = path.join(import.meta.dirname, '..', 'public');
@@ -53,7 +53,8 @@ async function startServer() {
     ];
 
     const protectedPages = [
-        { route: '/dashboard', filename: 'index.html' },
+        { route: '/dashboard', filename: 'dashboard.html' },
+        { route: '/profile', filename: '/pages/profile.html' },
         { route: '/files', filename: 'files.html' }
     ];
 

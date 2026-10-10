@@ -13,7 +13,7 @@ document.getElementById('registerForm').addEventListener('submit', async functio
     let isValid = true;
 
     try {
-        const response = await fetch('/api/register', {
+        const response = await fetch('/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -28,9 +28,14 @@ document.getElementById('registerForm').addEventListener('submit', async functio
         const result = await response.json();
         window.alert(result.message || (response.ok ? 'Registration successful' : 'Registration failed'));
 
-        if (result.success) {
-            window.location.href = '/login';
+        if (!response.ok) {
+            showMessage(result.message || "Unable to create your account.", "error");
+            submitBtn.disabled = false;
+            return;
         }
+
+        // The API sets a session cookie, so registration signs the user in.
+        window.location.href = "/dashboard";
 
     } catch (error) {
         console.error(error.message);

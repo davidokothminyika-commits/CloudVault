@@ -1,0 +1,103 @@
+import bcrypt from 'bcrypt';
+import assert from 'node:assert/strict';
+import { afterEach, beforeEach, describe, it } from 'node:test';
+import db from '../src/config/db.js';
+import { login } from '../src/controllers/auth.controller.js';
+
+const originalQuery = db.query;
+process.env.JWT_SECRET = 'test-secret';
+
+function createResponse() {
+    return {
+        statusCode: null,
+        body: null,
+        cookies: {},
+        status(statusCode) {
+            this.statusCode = statusCode;
+            return this;
+        },
+        json(body) {
+            this.body = body;
+            return this;
+        },
+        cookie(name, value, options) {
+            this.cookies[name] = { value, options };
+            return this;
+        }
+    };
+}
+
+describe('login controller', () => {
+    beforeEach(() => {
+        process.env.JWT_SECRET = 'test-secret';
+    });
+
+    afterEach(() => {
+        db.query = originalQuery;
+    });
+
+    it('rejects requests with missing credentials', async () => {
+        const response = createResponse();
+
+        await login({ body: { email: '', password: '' } }, response);
+
+        assert.equal(response.statusCode, 409);
+        assert.deepEqual(response.body.fields, ['email', 'password']);
+    });
+
+    it('rejects an unknown email', async () => {
+        db.query = async () => [[], []];
+        const response = createResponse();
+
+        await login({ body: { email: 'missing@example.com', password: 'password' } }, response);
+
+        assert.equal(response.statusCode, 401);
+        assert.match(response.body.message, /Invalid email or password/);
+    });
+
+    it('rejects an incorrect password', async () => {
+        const passwordHash = await bcrypt.hash('correct-password', 4);
+        db.query = async () => [[{
+            id: 1,
+            email: 'user@example.com',
+            username: 'user',
+            password_hash: passwordHash
+        }], []];
+        const response = createResponse();
+
+        await login({ body: { email: 'user@example.com', password: 'wrong-password' } }, response);
+
+        assert.equal(response.statusCode, 401);
+        assert.equal(response.cookies.token, undefined);
+    });
+
+    it('sets an authentication cookie for valid credentials', async () => {
+        const passwordHash = await bcrypt.hash('correct-password', 4);
+        db.query = async () => [[{
+            id: 1,
+            email: 'user@example.com',
+            username: 'user',
+            password_hash: passwordHash
+        }], []];
+        const response = createResponse();
+
+        await login({ body: { email: 'user@example.com', password: 'correct-password' } }, response);
+
+        assert.equal(response.statusCode, 200);
+        assert.equal(response.body.success, true);
+        assert.ok(response.cookies.token.value);
+        assert.equal(response.cookies.token.options.httpOnly, true);
+    });
+
+    it('returns an internal server error when the database query fails', async () => {
+        db.query = async () => {
+            throw new Error('database unavailable');
+        };
+        const response = createResponse();
+
+        await login({ body: { email: 'user@example.com', password: 'password' } }, response);
+
+        assert.equal(response.statusCode, 500);
+        assert.equal(response.body.success, false);
+    });
+});

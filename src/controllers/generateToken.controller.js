@@ -4,7 +4,7 @@ export const generateToken = (user) => {
 
     return jwt.sign(
         {
-            userid: user.id,
+            userId: user.id,
             userName: user.username,
             email: user.email
         },

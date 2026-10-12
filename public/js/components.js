@@ -29,5 +29,36 @@ export async function loadComponents(root = document) {
                 title.textContent = placeholder.dataset.title;
             }
         }
+
+        if (componentName === "header") {
+            placeholder.querySelector("[data-logout]")?.addEventListener("click", async (event) => {
+                const button = event.currentTarget;
+                button.disabled = true;
+
+                try {
+                    const logoutResponse = await fetch("/auth/logout", {
+                        method: "POST",
+                        headers: { Accept: "application/json" },
+                        credentials: "same-origin"
+                    });
+
+                    if (!logoutResponse.ok) {
+                        throw new Error(`Logout failed: ${logoutResponse.status}`);
+                    }
+
+                    window.location.replace("/login");
+                } catch (error) {
+                    console.error(error);
+                    button.disabled = false;
+                    window.alert("Unable to log out. Please try again.");
+                }
+            });
+
+            placeholder.querySelector("[data-profile]")?.addEventListener("click", (event) => {
+                event.currentTarget.disabled = true;
+                window.location.replace("/profile");
+            });
+        }
     }));
 }
+

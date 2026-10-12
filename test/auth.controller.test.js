@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import db from '../src/config/db.js';
 import { login } from '../src/controllers/auth.controller.js';
+import { logout } from '../src/controllers/logout.controller.js';
 
 const originalQuery = db.query;
 process.env.JWT_SECRET = 'test-secret';
@@ -12,6 +13,7 @@ function createResponse() {
         statusCode: null,
         body: null,
         cookies: {},
+        clearedCookies: {},
         status(statusCode) {
             this.statusCode = statusCode;
             return this;
@@ -23,9 +25,27 @@ function createResponse() {
         cookie(name, value, options) {
             this.cookies[name] = { value, options };
             return this;
+        },
+        clearCookie(name, options) {
+            this.clearedCookies[name] = options;
+            return this;
         }
     };
 }
+
+describe('logout controller', () => {
+    it('clears access and refresh cookies', () => {
+        const response = createResponse();
+
+        logout({}, response);
+
+        assert.equal(response.statusCode, 200);
+        assert.equal(response.body.success, true);
+        assert.deepEqual(Object.keys(response.clearedCookies), ['token', 'refreshToken']);
+        assert.equal(response.clearedCookies.token.path, '/');
+        assert.equal(response.clearedCookies.refreshToken.path, '/');
+    });
+});
 
 describe('login controller', () => {
     beforeEach(() => {

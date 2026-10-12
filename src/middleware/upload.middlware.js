@@ -1,3 +1,7 @@
+import fs from "fs";
+import multer from "nulter";
+import path from "path";
+
 
 const allowedTypesImages = Object.freeze[
     'images/jpeg',
@@ -31,3 +35,19 @@ export function filterFile(req, file, cd) {
         cb(new Error('Invalid File type'), false);
     }
 }
+
+
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+
+        const dir = 'uploads';
+        if (!fs.existsSync(dir)) {
+            fs.mkdirSync(dir);
+
+            cb(null, dir);
+        }
+    },
+    filename: (req, file, cb) => {
+        cb(null, Date.now() + path.extname(file.originaName));
+    }
+})

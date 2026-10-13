@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getProfile } from "../controllers/getProfiles.Controller.js";
+import { getProfile } from "../controllers/profiles.Controller.js";
 import { verifyToken } from "../middleware/auth.middleware.js";
 
 const router = Router();

@@ -40,7 +40,7 @@
         Update your details to keep your profile up-to-date.
       </p>
     </div>
-    <form class="flex flex-col">
+    <form class="flex flex-col" enctype="multipart/form-data">
       <div class="custom-scrollbar h-112.5 overflow-y-auto px-2">
         <div>
           <h4 class="mb-6 text-lg font-medium text-gray-800 dark:text-white/90">
@@ -55,13 +55,13 @@
                 class="size-20 rounded-full object-cover sm:size-25 bg-gray-100 dark:bg-gray-800"
               />
               <label
-                for="file-upload"
+                for="profile-upload"
                 class="absolute right-0 bottom-0 flex size-8 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400"
               >
                 <input
                   type="file"
-                  name="file-upload"
-                  id="file-upload"
+                  name="profile-upload"
+                  id="profile-upload"
                   class="hidden"
                 />
                 <svg

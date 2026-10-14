@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import pool from "../config/db.js";
+import { default as pool } from "../config/db.js";
 
 export const getProfile = async (req, res) => {
     try {
@@ -70,11 +70,14 @@ const allowedPlatforms = new Set([
     "instagram"
 ]);
 
-export const updateProfile = async (req, file, res) => {
+export const updateProfile = async (req, res) => {
+    let connection;
+    let transactionStarted = false;
+
     try {
         const userId = req.user?.userId ?? req.user?.userid ?? req.user?.id;
-        const { fname, lname, email, phone, bio } = req.body ?? {};
-        const uploadedFilePath = req.file?.path
+        const { fname, lname, phone, bio } = req.body ?? {};   // email removed unless used
+        const uploadedFilePath = req.file?.path;
 
         if (userId == null) {
             return res.status(401).json({
@@ -83,8 +86,8 @@ export const updateProfile = async (req, file, res) => {
             });
         }
 
-        const missing = Object.entries({ fname, lname, email, phone, bio })
-            .filter(([, value]) => typeof value !== 'string' || value.trim() === '')
+        const missing = Object.entries({ fname, lname, phone })
+            .filter(([, value]) => typeof value !== "string" || value.trim() === "")
             .map(([field]) => field);
 
         if (missing.length > 0) {
@@ -101,7 +104,7 @@ export const updateProfile = async (req, file, res) => {
                 socialLinks = JSON.parse(req.body.socialLinks);
             } catch {
                 return res.status(400).json({
-                    suucess: false,
+                    success: false,
                     message: "Invalid social link format"
                 });
             }
@@ -114,22 +117,21 @@ export const updateProfile = async (req, file, res) => {
             });
         }
 
-        /// Validate platform names and urls
-
         const seenPlatforms = new Set();
 
         for (const link of socialLinks) {
-            if (!link ||
+            if (
+                !link ||
                 typeof link.platform !== "string" ||
-                typeof link.url !== "strng"
+                typeof link.url !== "string"
             ) {
                 return res.status(400).json({
                     success: false,
-                    message: "Each social link needs a platform or URL"
+                    message: "Each social link needs a platform and URL"
                 });
             }
 
-            const platform = link.platform.toLowercase();
+            const platform = link.platform.toLowerCase();
             let parsedUrl;
 
             try {
@@ -141,13 +143,14 @@ export const updateProfile = async (req, file, res) => {
                 });
             }
 
-            if (!allowedPlatforms.has(platform) ||
-                ["https:", "http:"].includes(parsedUrl.protocol) ||
+            if (
+                !allowedPlatforms.has(platform) ||
+                !["https:", "http:"].includes(parsedUrl.protocol) ||
                 seenPlatforms.has(platform)
             ) {
                 return res.status(400).json({
                     success: false,
-                    message: "Invalid orduplicate social platform"
+                    message: "Invalid or duplicate social platform"
                 });
             }
 
@@ -160,74 +163,78 @@ export const updateProfile = async (req, file, res) => {
         await connection.beginTransaction();
         transactionStarted = true;
 
-        const [profileResult] = db.query(
+        const [profileResult] = await connection.query(
             `INSERT INTO profiles
-            (user_id, avatar_url, first_name, last_name, bio, phone) VALUES (?, ?, ?, ?, ?, ?)`,
+             (user_id, avatar_url, first_name, last_name, bio, phone)
+             VALUES (?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE
+                 avatar_url = VALUES(avatar_url),
+                 first_name = VALUES(first_name),
+                 last_name  = VALUES(last_name),
+                 bio        = VALUES(bio),
+                 phone      = VALUES(phone)`,
             [
                 userId,
                 uploadedFilePath,
                 fname.trim(),
                 lname.trim(),
-                bio.trim() || null,
+                bio?.trim() || null,
                 phone.trim()
             ]
         );
 
-        if (socialLinks.length > 0) {
-            const values = socialLinks.map(link => {
-                userId,
-                    link.platform,
-                    link.url
-            });
+        // Refresh socials: delete old, insert new
+        await connection.query(
+            `DELETE FROM user_social_link WHERE user_id = ?`,
+            [userId]
+        );
 
-            await db.query(
-                `INSERT INTO user_social_link
-                (user_id, platfrom, url) VALUES (?)`,
+        if (socialLinks.length > 0) {
+            const values = socialLinks.map(link => [
+                userId,
+                link.platform,
+                link.url
+            ]);
+
+            await connection.query(
+                `INSERT INTO user_social_link (user_id, platform, url) VALUES ?`,
                 [values]
             );
         }
 
-        await db.commit();
+        await connection.commit();
         transactionStarted = false;
 
-        return res.status(201).json({
+        return res.status(200).json({
             success: true,
-            message: "Profile created successfuly",
+            message: "Profile saved successfully",
             profile: {
                 id: userId,
                 fname: fname.trim(),
                 lname: lname.trim(),
                 bio: bio?.trim() || null,
                 avatarPath: uploadedFilePath,
-                socialLinks: socialLinks
+                socialLinks
             }
         });
-
 
     } catch (error) {
         if (connection && transactionStarted) {
             await connection.rollback();
         }
 
-        console.error("Create profile error:", error);
-        // If the database operation failed, remove the newly
-        // uploaded file so it does not become an orphan.
+        console.error("Update profile error:", error);
+
         if (req.file?.path) {
             await fs.unlink(req.file.path).catch(() => { });
         }
 
-        if (error.code === "ER_DUP_ENTRY") {
-            return res.status(409).json({
-                success: false,
-                message: "A profile already exists for this account"
-            });
-        }
-
         return res.status(500).json({
             success: false,
-            message: "Could not create profile"
+            message: "Could not save profile"
         });
+
     } finally {
         connection?.release();
     }
-}
+};

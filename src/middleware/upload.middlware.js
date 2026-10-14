@@ -1,14 +1,14 @@
 import fs from "fs";
-import multer from "nulter";
+import multer from "multer";
 import path from "path";
 
 const dir = path.resolve('src/uploads/avatar');
 
-const allowedTypesImages = Object.freeze[
-    'images/jpeg',
-    'images/png',
-    'images/gif'
-];
+const allowedTypesImages = Object.freeze([
+    'image/jpeg',
+    'image/png',
+    'image/gif'
+]);
 
 const allowedTypesFiles = Object.freeze[
     'application/pdf',
@@ -40,20 +40,17 @@ function filterFile(req, file, cd) {
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-
-        if (!fs.existsSync(dir)) {
-            fs.mkdirSync(dir);
-        }
+        fs.mkdirSync(dir, { recursive: true });
         cb(null, dir);
     },
     filename: (req, file, cb) => {
-        cb(null, Date.now() + path.extname(file.originalName));
+        cb(null, Date.now() + path.extname(file.originalname));
     }
 });
 
 export const uploadAvatar = multer({
     storage,
-    filterImage,
+    fileFilter: filterImage,
     limits: {
         fileSize: 2 * 1024 * 1024,
         files: 1

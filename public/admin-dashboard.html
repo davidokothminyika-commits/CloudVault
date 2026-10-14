@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudVault Admin Dashboard</title>
+  <link rel="stylesheet" href="/dist/output.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+  <div class="min-h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-[264px] -translate-x-full flex-col border-r border-slate-200 bg-white px-4 py-6 transition-transform duration-300 lg:translate-x-0">
+      <div class="mb-8 flex items-center justify-between px-1">
+        <a href="/admin" class="inline-block rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+          <span class="text-2xl font-bold text-sky-700">CloudVault</span>
+          <span class="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">Administration</span>
+        </a>
+        <button id="closeSidebar" class="rounded p-2 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <p class="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Workspace</p>
+      <nav class="flex-1 space-y-1" aria-label="Admin navigation">
+        <a href="#overview" data-nav="overview" class="nav-link flex items-center gap-3 rounded-md bg-sky-50 px-3 py-2.5 text-sm font-semibold text-sky-700">
+          <span aria-hidden="true">▦</span> Overview
+        </a>
+        <a href="#users" data-nav="users" class="nav-link flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">
+          <span aria-hidden="true">♙</span> Users
+          <span id="sidebarUserCount" class="ml-auto rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">4</span>
+        </a>
+        <a href="#roles" data-nav="roles" class="nav-link flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">
+          <span aria-hidden="true">⚿</span> Roles & permissions
+        </a>
+        <a href="#profile" data-nav="profile" class="nav-link flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">
+          <span aria-hidden="true">◎</span> Admin profile
+        </a>
+      </nav>
+
+      <div class="mt-6 border-t border-slate-200 pt-4">
+        <a href="#settings" class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"><span aria-hidden="true">⚙</span> Settings</a>
+        <button id="logoutButton" data-logout class="mt-1 flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm font-medium text-rose-600 hover:bg-rose-50"><span aria-hidden="true">↪</span> Log out</button>
+        <div class="mt-4 flex items-center gap-3 rounded-md bg-slate-50 p-3">
+          <div class="flex size-10 items-center justify-center rounded-full bg-sky-100 text-sm font-bold text-sky-700">AD</div>
+          <div class="min-w-0"><p class="truncate text-sm font-semibold">Admin User</p><p class="truncate text-xs text-slate-500">System administrator</p></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main area -->
+    <div id="mainArea" class="min-h-screen transition-[margin] duration-300 lg:ml-[264px]">
+      <header class="sticky top-0 z-30 flex min-h-[68px] items-center gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
+        <button id="toggleSidebar" class="rounded-md p-2 text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" aria-controls="sidebar" aria-expanded="false" title="Toggle sidebar">
+          <span class="text-xl" aria-hidden="true">☰</span><span class="sr-only">Toggle sidebar</span>
+        </button>
+        <div class="min-w-0"><h1 id="pageTitle" class="text-xl font-bold text-slate-900">Admin overview</h1><p class="hidden text-xs text-slate-500 sm:block">Manage your CloudVault workspace</p></div>
+        <div class="ml-auto flex items-center gap-3">
+          <label class="relative hidden md:block"><span class="sr-only">Search users</span><span class="absolute left-3 top-2.5 text-slate-400">⌕</span><input id="globalSearch" type="search" placeholder="Search users..." class="w-56 rounded-md border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100"></label>
+          <button id="headerProfile" class="flex items-center gap-2 rounded-full border border-slate-200 p-1 pr-3 hover:bg-slate-50" aria-label="Open admin profile"><span class="flex size-8 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-700">AD</span><span class="hidden text-sm font-medium sm:inline">Admin</span></button>
+        </div>
+      </header>
+
+      <main class="space-y-8 p-4 pb-16 sm:p-6 lg:p-8">
+        <!-- Overview -->
+        <section id="overviewSection" class="page-section space-y-6">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div><p class="text-sm text-slate-500">Good day, Admin</p><h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Workspace overview</h2><p class="mt-1 text-sm text-slate-500">A snapshot of users and access in CloudVault.</p></div>
+            <button data-go="users" class="rounded-md bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">Manage users <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-center justify-between"><p class="text-sm font-medium text-slate-500">Total users</p><span class="rounded-lg bg-sky-50 p-2 text-sky-700">♙</span></div><p id="totalUsers" class="mt-4 text-3xl font-bold text-slate-900">4</p><p class="mt-1 text-xs text-slate-500">Registered accounts</p></article>
+            <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-center justify-between"><p class="text-sm font-medium text-slate-500">Active users</p><span class="rounded-lg bg-emerald-50 p-2 text-emerald-700">✓</span></div><p id="activeUsers" class="mt-4 text-3xl font-bold text-slate-900">3</p><p class="mt-1 text-xs text-slate-500">Accounts marked active</p></article>
+            <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-center justify-between"><p class="text-sm font-medium text-slate-500">Administrators</p><span class="rounded-lg bg-violet-50 p-2 text-violet-700">⚿</span></div><p id="adminUsers" class="mt-4 text-3xl font-bold text-slate-900">1</p><p class="mt-1 text-xs text-slate-500">Users with admin role</p></article>
+            <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-center justify-between"><p class="text-sm font-medium text-slate-500">Roles</p><span class="rounded-lg bg-amber-50 p-2 text-amber-700">◇</span></div><p class="mt-4 text-3xl font-bold text-slate-900">3</p><p class="mt-1 text-xs text-slate-500">Admin, editor, user</p></article>
+          </div>
+          <div class="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+            <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4"><div><h3 class="font-semibold text-slate-900">Recently added users</h3><p class="mt-1 text-xs text-slate-500">Latest accounts in the workspace</p></div><button data-go="users" class="text-sm font-semibold text-sky-700 hover:text-sky-900">View all</button></div>
+              <div id="recentUsers" class="divide-y divide-slate-100"></div>
+            </section>
+            <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><h3 class="font-semibold text-slate-900">Quick actions</h3><p class="mt-1 text-sm text-slate-500">Common administration tasks</p><div class="mt-5 space-y-3"><button data-action="add-user" class="flex w-full items-center gap-3 rounded-lg border border-slate-200 p-3 text-left hover:border-sky-300 hover:bg-sky-50"><span class="flex size-9 items-center justify-center rounded-lg bg-sky-100 text-sky-700">＋</span><span><span class="block text-sm font-semibold">Add a user</span><span class="block text-xs text-slate-500">Create a new account</span></span><span class="ml-auto text-slate-400">→</span></button><button data-go="roles" class="flex w-full items-center gap-3 rounded-lg border border-slate-200 p-3 text-left hover:border-sky-300 hover:bg-sky-50"><span class="flex size-9 items-center justify-center rounded-lg bg-violet-100 text-violet-700">⚿</span><span><span class="block text-sm font-semibold">Review roles</span><span class="block text-xs text-slate-500">View role permissions</span></span><span class="ml-auto text-slate-400">→</span></button><button data-go="profile" class="flex w-full items-center gap-3 rounded-lg border border-slate-200 p-3 text-left hover:border-sky-300 hover:bg-sky-50"><span class="flex size-9 items-center justify-center rounded-lg bg-amber-100 text-amber-700">◎</span><span><span class="block text-sm font-semibold">Admin profile</span><span class="block text-xs text-slate-500">Review administrator details</span></span><span class="ml-auto text-slate-400">→</span></button></div></section>
+          </div>
+        </section>
+
+        <!-- Users -->
+        <section id="usersSection" class="page-section hidden space-y-6">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><h2 class="text-2xl font-bold tracking-tight text-slate-900">Users</h2><p class="mt-1 text-sm text-slate-500">Create, update, manage roles, and remove user accounts.</p></div><button id="addUserButton" class="rounded-md bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800">＋ Add user</button></div>
+          <div class="rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between"><label class="relative block sm:max-w-xs sm:flex-1"><span class="absolute left-3 top-2.5 text-slate-400">⌕</span><input id="userSearch" type="search" placeholder="Search name or email..." class="w-full rounded-md border border-slate-200 py-2 pl-9 pr-3 text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100"></label><div class="flex flex-wrap gap-2"><select id="roleFilter" class="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-sky-500"><option value="all">All roles</option><option value="Admin">Admin</option><option value="Editor">Editor</option><option value="User">User</option></select><select id="statusFilter" class="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-sky-500"><option value="all">All statuses</option><option value="Active">Active</option><option value="Suspended">Suspended</option></select></div></div>
+            <div class="overflow-x-auto"><table class="w-full min-w-[760px] text-left text-sm"><thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th class="px-5 py-3 font-semibold">User</th><th class="px-5 py-3 font-semibold">Role</th><th class="px-5 py-3 font-semibold">Status</th><th class="px-5 py-3 font-semibold">Joined</th><th class="px-5 py-3 text-right font-semibold">Actions</th></tr></thead><tbody id="usersTableBody" class="divide-y divide-slate-100"></tbody></table></div>
+            <div class="flex flex-col gap-2 border-t border-slate-100 px-5 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between"><span id="userResultCount">Showing 4 users</span><span>Demo data · connect these actions to your API for persistence</span></div>
+          </div>
+        </section>
+
+        <!-- Roles -->
+        <section id="rolesSection" class="page-section hidden space-y-6">
+          <div><h2 class="text-2xl font-bold tracking-tight text-slate-900">Roles & permissions</h2><p class="mt-1 text-sm text-slate-500">Review the access levels available in CloudVault.</p></div>
+          <div class="grid gap-5 lg:grid-cols-3">
+            <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-center justify-between"><span class="rounded-full bg-violet-100 px-2.5 py-1 text-xs font-semibold text-violet-700">Admin</span><span class="text-sm text-slate-500" id="roleAdminCount">1 user</span></div><h3 class="mt-4 text-lg font-semibold">Administrator</h3><p class="mt-1 text-sm text-slate-500">Full workspace administration and user management.</p><ul class="mt-4 space-y-2 text-sm text-slate-700"><li>✓ Manage users and roles</li><li>✓ View workspace data</li><li>✓ Update account status</li><li>✓ Configure settings</li></ul></article>
+            <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-center justify-between"><span class="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-700">Editor</span><span class="text-sm text-slate-500" id="roleEditorCount">1 user</span></div><h3 class="mt-4 text-lg font-semibold">Editor</h3><p class="mt-1 text-sm text-slate-500">Can manage assigned content but cannot administer roles.</p><ul class="mt-4 space-y-2 text-sm text-slate-700"><li>✓ Upload and update files</li><li>✓ Manage own folders</li><li>✓ Share permitted files</li><li class="text-slate-400">— Cannot manage users</li></ul></article>
+            <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-center justify-between"><span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">User</span><span class="text-sm text-slate-500" id="roleUserCount">2 users</span></div><h3 class="mt-4 text-lg font-semibold">Standard user</h3><p class="mt-1 text-sm text-slate-500">Standard access to personal storage and shared items.</p><ul class="mt-4 space-y-2 text-sm text-slate-700"><li>✓ Manage own files</li><li>✓ Create folders</li><li>✓ Access shared files</li><li class="text-slate-400">— Cannot manage workspace</li></ul></article>
+          </div>
+          <p class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800"><strong>Security note:</strong> These role descriptions are UI guidance only. Enforce every permission on the Express server, not just in the frontend.</p>
+        </section>
+
+        <!-- Admin profile -->
+        <section id="profileSection" class="page-section hidden space-y-6">
+          <div><h2 class="text-2xl font-bold tracking-tight text-slate-900">Admin profile</h2><p class="mt-1 text-sm text-slate-500">Administrator account overview.</p></div>
+          <div class="max-w-3xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-center"><div class="flex size-20 items-center justify-center rounded-full bg-sky-100 text-2xl font-bold text-sky-700">AD</div><div><h3 class="text-lg font-semibold">Admin User</h3><p class="text-sm text-slate-500">admin@cloudvault.local</p><span class="mt-2 inline-flex rounded-full bg-violet-100 px-2.5 py-1 text-xs font-semibold text-violet-700">Administrator</span></div></div>
+            <div class="mt-6 grid gap-4 border-t border-slate-100 pt-6 sm:grid-cols-2"><div><p class="text-xs font-medium uppercase tracking-wide text-slate-400">Account type</p><p class="mt-1 text-sm font-medium">System administrator</p></div><div><p class="text-xs font-medium uppercase tracking-wide text-slate-400">Access</p><p class="mt-1 text-sm font-medium">Full administration (server-enforced)</p></div></div>
+            <p class="mt-6 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">Connect this section to your authenticated profile endpoint to display the actual administrator name and email.</p>
+          </div>
+        </section>
+
+        <section id="settingsSection" class="page-section hidden"><h2 class="text-2xl font-bold text-slate-900">Settings</h2><p class="mt-2 text-sm text-slate-500">Connect this section to your application settings API.</p></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add/Edit modal -->
+  <div id="userModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="w-full max-w-lg rounded-xl bg-white shadow-2xl">
+      <div class="flex items-start justify-between border-b border-slate-100 px-6 py-4"><div><h2 id="modalTitle" class="text-lg font-bold text-slate-900">Add user</h2><p class="mt-1 text-sm text-slate-500">Enter the account details below.</p></div><button id="closeModal" class="rounded p-2 text-slate-500 hover:bg-slate-100" aria-label="Close dialog">✕</button></div>
+      <form id="userForm" class="space-y-4 p-6">
+        <input id="editingUserId" type="hidden">
+        <div><label for="userName" class="mb-1.5 block text-sm font-medium text-slate-700">Full name</label><input id="userName" required maxlength="100" class="w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100" placeholder="e.g. Alex Morgan"></div>
+        <div><label for="userEmail" class="mb-1.5 block text-sm font-medium text-slate-700">Email address</label><input id="userEmail" type="email" required maxlength="254" class="w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100" placeholder="alex@example.com"></div>
+        <div class="grid gap-4 sm:grid-cols-2"><div><label for="userRole" class="mb-1.5 block text-sm font-medium text-slate-700">Role</label><select id="userRole" class="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-sky-500"><option>Admin</option><option>Editor</option><option selected>User</option></select></div><div><label for="userStatus" class="mb-1.5 block text-sm font-medium text-slate-700">Status</label><select id="userStatus" class="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-sky-500"><option>Active</option><option>Suspended</option></select></div></div>
+        <p id="formError" class="hidden rounded-md bg-rose-50 p-3 text-sm text-rose-700" role="alert"></p>
+        <div class="flex justify-end gap-3 border-t border-slate-100 pt-4"><button type="button" id="cancelModal" class="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button><button type="submit" id="saveUserButton" class="rounded-md bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800">Save user</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete confirmation -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" role="alertdialog" aria-modal="true" aria-labelledby="deleteTitle">
+    <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl"><div class="flex size-11 items-center justify-center rounded-full bg-rose-100 text-xl text-rose-700">!</div><h2 id="deleteTitle" class="mt-4 text-lg font-bold text-slate-900">Delete this user?</h2><p id="deleteMessage" class="mt-2 text-sm leading-6 text-slate-600">This action cannot be undone.</p><div class="mt-6 flex justify-end gap-3"><button id="cancelDelete" class="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button><button id="confirmDelete" class="rounded-md bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700">Delete user</button></div></div>
+  </div>
+
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-[60] hidden max-w-sm rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/js/admin-dashboard.js"></script>
+</body>
+</html>

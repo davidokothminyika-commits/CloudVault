@@ -50,12 +50,14 @@ async function startServer() {
         { route: '/upload', filename: 'upload.html' },
         { route: '/login', filename: '/pages/auth/login.html' },
         { route: '/register', filename: '/pages/auth/register.html' }
+
     ];
 
     const protectedPages = [
         { route: '/dashboard', filename: 'dashboard.html' },
         { route: '/profile', filename: '/pages/profile.html' },
-        { route: '/files', filename: 'files.html' }
+        { route: '/files', filename: 'files.html' },
+        { route: '/admin', filename: '/admin-dashboard.html' }
     ];
 
     publicPages.forEach(({ route, filename }) => {

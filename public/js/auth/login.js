@@ -20,8 +20,10 @@ document.getElementById("login-form").addEventListener("submit", async function 
 
         const data = await response.json();
 
+        const dashboardUrl = data.dashboardUrl;
+
         if (response.ok && data.success) {
-            window.location.assign("/dashboard");
+            window.location.replace(dashboardUrl);
         } else {
             window.alert(data.message || "Unable to sign in.");
         }

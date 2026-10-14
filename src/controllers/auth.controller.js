@@ -52,17 +52,31 @@ export const register = async (req, res) => {
             'INSERT INTO users (email, username, password_hash) VALUES (?, ?, ?)',
             [email, username, hashedPassword]
         );
-        const user = { id: insertResult.insertId, email, username };
+        const userid = { id: insertResult.insertId, email, username };
+
+        const [userResult] = await db.query(
+            `SELECT id, email, username, role FROM users
+            WHERE id = ?`,
+            [userid.id]
+        );
+        console.log(userResult);
+        const user = userResult[0];
+
         const token = generateToken(user);
 
         res.cookie('token', token, cookieOptions);
+        //// testing /////
+        const rolee = user.role;
+        console.log(rolee);
+
         return res.status(201).json({
             success: true,
             message: 'User created successfully',
             user: {
                 id: user.id,
                 username: user.username,
-                email: user.email
+                email: user.email,
+                role: user.role
             },
             token
         });
@@ -95,7 +109,7 @@ export const login = async (req, res) => {
 
     try {
         const [results] = await db.query(
-            "SELECT email, id, password_hash, username FROM users WHERE email = ?",
+            "SELECT email, id, password_hash, username, role FROM users WHERE email = ?",
             [email]
         );
         const user = results[0];
@@ -127,9 +141,22 @@ export const login = async (req, res) => {
             maxAge: 7 * 24 * 60 * 60 * 1000
         });
 
+        console.log(user.role);
+
+        const dashboardUrl = user.role === 'admin' ? 'http://localhost:5000/admin' : 'http://localhost:5000/dashboard';
+
         return res.status(200).json({
             success: true,
-            message: "Login Successful"
+            message: "Login Successful",
+            user: {
+                id: user.id,
+                username: user.username,
+                email: user.email,
+                role: user.role
+            },
+            token,
+            refreshToken: refreshtoken,
+            dashboardUrl
         });
 
     } catch (err) {
@@ -170,3 +197,4 @@ export const users = async (req, res) => {
         })
     }
 }
+

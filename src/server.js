@@ -49,7 +49,9 @@ async function startServer() {
         { route: '/', filename: '/index.html' },
         { route: '/upload', filename: 'upload.html' },
         { route: '/login', filename: '/pages/auth/login.html' },
-        { route: '/register', filename: '/pages/auth/register.html' }
+        { route: '/register', filename: '/pages/auth/register.html' },
+        { route: '/reset', filename: '/pages/auth/resetpassword.html' },
+        { route: '/getcode', filename: '/pages/auth/getcode.html' },
 
     ];
 

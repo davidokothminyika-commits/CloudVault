@@ -132,6 +132,72 @@ const loadProfile = async () => {
 
 void loadProfile();
 
+const profileInfoForm = document.querySelector('[data-profile-modal="profile-info-modal"] form');
+const profileStatus = profileInfoForm?.querySelector("[data-profile-save-status]");
+const pageStatus = document.querySelector("[data-profile-status]");
+
+profileInfoForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const saveButton = profileInfoForm.querySelector('[type="submit"]');
+    const setStatus = (message, isError = false) => {
+        if (!profileStatus) return;
+        profileStatus.textContent = message;
+        profileStatus.classList.toggle("text-red-600", isError);
+        profileStatus.classList.toggle("text-green-600", !isError);
+        profileStatus.hidden = false;
+    };
+
+    const formData = new FormData();
+    formData.append("fname", profileInfoForm.querySelector('[data-profile-input="first_name"]').value.trim());
+    formData.append("lname", profileInfoForm.querySelector('[data-profile-input="last_name"]').value.trim());
+    formData.append("phone", profileInfoForm.querySelector('[data-profile-input="phone"]').value.trim());
+    formData.append("bio", profileInfoForm.querySelector('[data-profile-input="bio"]').value.trim());
+
+    const socialLinks = [...profileInfoForm.querySelectorAll("[data-profile-social-input]")]
+        .map((input) => ({
+            platform: input.dataset.profileSocialInput,
+            url: input.value.trim()
+        }))
+        .filter(({ url }) => url !== "");
+    formData.append("socialLinks", JSON.stringify(socialLinks));
+
+    const avatarInput = profileInfoForm.querySelector('[name="upload-profile"]');
+    if (avatarInput?.files[0]) formData.append("upload-profile", avatarInput.files[0]);
+
+    if (saveButton) saveButton.disabled = true;
+    try {
+        const response = await fetch("/auth/profile/update", {
+            method: "POST",
+            headers: { Accept: "application/json" },
+            credentials: "same-origin",
+            body: formData
+        });
+        const result = await response.json();
+
+        if (response.status === 401) {
+            window.location.replace("/login");
+            return;
+        }
+        if (!response.ok) throw new Error(result.message || `Profile save failed: ${response.status}`);
+
+        await loadProfile();
+        if (pageStatus) {
+            pageStatus.textContent = result.message || "Profile saved successfully.";
+            pageStatus.classList.remove("text-red-600");
+            pageStatus.classList.add("text-green-600");
+            pageStatus.hidden = false;
+        }
+        const modal = profileInfoForm.closest("[data-profile-modal]");
+        if (modal) setModalOpen(modal, false);
+    } catch (error) {
+        console.error("Unable to save profile", error);
+        setStatus(error.message || "Unable to save your profile. Please try again.", true);
+    } finally {
+        if (saveButton) saveButton.disabled = false;
+    }
+});
+
 const sidebarToggle = document.getElementById("toggleSidebar");
 const sidebar = document.getElementById("sidebar");
 

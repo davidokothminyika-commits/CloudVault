@@ -168,7 +168,7 @@ export const updateProfile = async (req, res) => {
              (user_id, avatar_url, first_name, last_name, bio, phone)
              VALUES (?, ?, ?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE
-                 avatar_url = VALUES(avatar_url),
+                 avatar_url = COALESCE(VALUES(avatar_url), avatar_url),
                  first_name = VALUES(first_name),
                  last_name  = VALUES(last_name),
                  bio        = VALUES(bio),

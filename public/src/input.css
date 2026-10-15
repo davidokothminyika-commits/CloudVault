@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@theme {
+	--color-brand-500: #465fff;
+	--color-brand-600: #3641f5;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 .dark #sidebar-inner {

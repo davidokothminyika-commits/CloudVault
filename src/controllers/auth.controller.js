@@ -1,4 +1,5 @@
 import bcrypt from 'bcrypt';
+import { validate } from "deep-email-validator";
 import db from '../config/db.js';
 import { generateRefreshToken, generateToken } from './generateToken.controller.js';
 
@@ -24,6 +25,24 @@ export const register = async (req, res) => {
             fields: missing
         });
     }
+
+    const emailCheck = await validate({
+        email: email,
+        validateRegex: true,
+        validateTypo: true,
+        validateDisposable: true,
+        validateMx: true,
+        validateSMTP: false
+    });
+    console.log(emailCheck.validators);
+
+    if (!emailCheck.valid) {
+        return res.status(401).json({
+            success: false,
+            message: "Invalid email address"
+        });
+    }
+
 
     if (password !== confirPass) {
         return res.status(400).json({

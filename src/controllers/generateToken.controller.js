@@ -29,3 +29,18 @@ export const generateRefreshToken = (user) => {
         }
     );
 };
+
+export const forgotPassToken = (user) => {
+    return jwt.sign(
+        {
+            userId: user.id,
+            userName: user.username,
+            email: user.email,
+            role: user.role
+        }, 
+            process.env.JWT_RESET_PASS,
+        {
+            expiresIn: '15min'
+        }
+    );
+}

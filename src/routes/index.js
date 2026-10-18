@@ -3,6 +3,7 @@ import express from 'express';
 // import { verifyToken } from '../middleware/auth.middleware.js';
 import { login, register, users } from '../controllers/auth.controller.js';
 import { logout } from '../controllers/logout.controller.js';
+import { validateCode, validateEmail } from '../controllers/passwordReset.controller.js';
 import profileRoute from './profile.Routes.js';
 import { refreshAccessToken } from './refreshToken.route.js';
 const router = express.Router();
@@ -17,5 +18,7 @@ router.get('/users', users);
 router.post('/refresh', refreshAccessToken);
 router.use("/profile", profileRoute);
 router.post("/logout", logout);
+router.post('/forgotPassword', validateEmail);
+router.post('/validatecode', validateCode);
 
 export default router;

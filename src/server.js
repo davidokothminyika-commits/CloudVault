@@ -51,7 +51,7 @@ async function startServer() {
         { route: '/login', filename: '/pages/auth/login.html' },
         { route: '/register', filename: '/pages/auth/register.html' },
         { route: '/reset', filename: '/pages/auth/resetpassword.html' },
-        { route: '/getcode', filename: '/pages/auth/getcode.html' },
+        { route: '/forgot-password', filename: '/pages/auth/forgot-password.html' },
 
     ];
 
@@ -93,6 +93,10 @@ async function startServer() {
     //     });
     // }
     // });
+
+    app.use((req, res) => {
+        res.sendFile(path.join(import.meta.dirname, '..', 'public/404.html'));
+    })
 
     const server = app.listen(PORT, () => {
         console.log('');

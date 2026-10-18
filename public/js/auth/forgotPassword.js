@@ -1,6 +1,6 @@
 // CloudVault two-step password reset request.
-// Step 1: POST /api/auth/request-reset  { email }  → { message, sent: true }
-// Step 2: POST /api/auth/verify-reset-code  { email, code } → { valid: true, resetToken }
+// Step 1: POST /auth/forgotPassword  { email }
+// Step 2: POST /auth/validatecode  { code } → { valid: true, resetToken }
 // On valid code, redirects to /reset-password?token=<resetToken>
 
 const emailForm = document.querySelector("#email-form");
@@ -20,8 +20,8 @@ const resendCodeButton = document.querySelector("#resend-code");
 
 const messageBox = document.querySelector("#page-message");
 
-const REQUEST_ENDPOINT = "/api/auth/request-reset";
-const VERIFY_ENDPOINT = "/api/auth/verify-reset-code";
+const REQUEST_ENDPOINT = "/auth/forgotPassword";
+const VERIFY_ENDPOINT = "/auth/validatecode";
 const RESET_PASSWORD_PATH = "/reset-password";
 
 // ---------------------------------------------------------------------------
@@ -118,12 +118,17 @@ emailForm.addEventListener("submit", async (event) => {
     setLoading(sendCodeButton, sendCodeLabel, sendCodeSpinner, true, "Sending code…", "Send reset code");
 
     try {
-        await requestResetCode(email);
+        const result = await requestResetCode(email);
 
         // Reveal step 2
         sentToEmail.textContent = email;
         codeStep.classList.remove("step-2-hidden");
-        showMessage("Reset code sent. Check your inbox (and spam folder).", "success");
+        showMessage(
+            result.developmentCode
+                ? `Development reset code: ${result.developmentCode}`
+                : "Reset code sent. Check your inbox (and spam folder).",
+            result.developmentCode ? "info" : "success"
+        );
         codeInput.focus();
     } catch (error) {
         showMessage(error.message || "A network error occurred. Please try again.");
@@ -141,7 +146,7 @@ async function verifyResetCode(email, code) {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ email, code }),
+        body: JSON.stringify({ code }),
     });
 
     const result = await response.json().catch(() => ({}));
@@ -209,8 +214,13 @@ resendCodeButton.addEventListener("click", async () => {
     resendCodeButton.textContent = "Sending…";
 
     try {
-        await requestResetCode(email);
-        showToast("A new code has been sent to your email.", "success");
+        const result = await requestResetCode(email);
+        showToast(
+            result.developmentCode
+                ? `Development reset code: ${result.developmentCode}`
+                : "A new code has been sent to your email.",
+            "success"
+        );
     } catch (error) {
         showToast(error.message || "Couldn't resend the code. Please try again.");
     } finally {

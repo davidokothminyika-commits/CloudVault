@@ -1,5 +1,5 @@
 // CloudVault password reset form.
-// Expected backend endpoint: POST /api/auth/reset-password
+// Expected backend endpoint: POST /auth/reset-password
 // Expected JSON body: { token, newPassword }
 // The reset token is read from ?token=... or #token=... in the URL.
 // The backend must validate/invalidate the token and hash the password before storing it.
@@ -12,7 +12,7 @@ const submitButton = document.querySelector("#submit-button");
 const submitLabel = document.querySelector("#submit-label");
 const submitSpinner = document.querySelector("#submit-spinner");
 
-const RESET_ENDPOINT = "/api/auth/reset-password";
+const RESET_ENDPOINT = "/auth/reset-password";
 
 function getResetToken() {
   const queryToken = new URLSearchParams(window.location.search).get("token");

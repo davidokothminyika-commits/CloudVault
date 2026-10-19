@@ -190,30 +190,33 @@ export const login = async (req, res) => {
 }
 
 export const users = async (req, res) => {
-    try {
-        db.query(
-            "SELECT * FROM users",
+    try{
+        const [rows] = await db.query(
+            `SELECT id, email, username, role FROM users`
+        );
 
-            async (err, results) => {
-                if (err) {
-                    return res.status(409).json({
-                        succes: false,
-                        message: "Error fetching users fromthe db"
-                    })
-                }
-                const users = results.row;
+        const data = rows;
 
-                return res.status(200).json({
-                    success: true,
-                    data: users
-                });
-            }
-        )
+        if(!data) {
+            return res.status(404).json({
+                success: true,
+                message: "No records in the databse"
+            });
+        }
+
+        console.log(data);
+
+        return res.status(200).json({
+            success: true,
+            message: "Data retrieved successfuly",
+            users: data
+        });
     } catch (err) {
+        console.error(err.message);
+
         return res.status(500).json({
             success: false,
-            message: "Error connecting to the database"
-        })
+            message: "Error retriving users from the database"
+        });
     }
 }
-

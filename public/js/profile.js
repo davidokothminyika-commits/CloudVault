@@ -281,3 +281,7 @@ document.addEventListener("keydown", (event) => {
         setModalOpen(modal, false);
     });
 });
+
+const forgotPass = document.querySelector("[data-profile-forgotPass]").addEventListener('click', () => {
+    location.replace('http://localhost:5000/forgot-password');
+});

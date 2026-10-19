@@ -11,6 +11,7 @@ const router = express.Router();
 // router.get('/files', getFiles);
 // router.post('/upload', verifyToken, uploadFile);
 // router.get('/dashboard', verifyToken);
+/// anything through the route starts with auth
 
 router.post('/login', login);
 router.post('/register', register);

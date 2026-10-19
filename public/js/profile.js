@@ -167,7 +167,7 @@ profileInfoForm?.addEventListener("submit", async (event) => {
 
     if (saveButton) saveButton.disabled = true;
     try {
-        const response = await fetch("/auth/profile/update", {
+        const response = await fetch("/auth/profile/create", {
             method: "POST",
             headers: { Accept: "application/json" },
             credentials: "same-origin",

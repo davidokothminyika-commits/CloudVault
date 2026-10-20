@@ -163,6 +163,8 @@ export const createProfile = async (req, res) => {
         await connection.beginTransaction();
         transactionStarted = true;
 
+        /// the following can be use dfor first time upload and for update
+        //  of the same record without htrowing an error
         const [profileResult] = await connection.query(
             `INSERT INTO profiles
              (user_id, avatar_url, first_name, last_name, bio, phone)

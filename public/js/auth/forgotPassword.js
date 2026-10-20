@@ -20,9 +20,9 @@ const resendCodeButton = document.querySelector("#resend-code");
 
 const messageBox = document.querySelector("#page-message");
 
-const REQUEST_ENDPOINT = "/auth/forgotPassword";
-const VERIFY_ENDPOINT = "/auth/validatecode";
-const RESET_PASSWORD_PATH = "/reset-password";
+const REQUEST_ENDPOINT = "/api/auth/forgotPassword";
+const VERIFY_ENDPOINT = "/api/auth/validatecode";
+const RESET_PASSWORD_PATH = "/api/auth/reset-password";
 
 // ---------------------------------------------------------------------------
 // Helpers

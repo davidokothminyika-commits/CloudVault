@@ -37,6 +37,17 @@ function filterFile(req, file, cd) {
     }
 }
 
+function sanitizeName(name) {
+  const parsed = path.parse(name);
+  
+  const cleanName = parsed.name
+    .replace(/[^a-zA-Z0-9-_]/g, '') // Remove everything except alphanumeric, dashes, and underscores
+    .replace(/\s+/g, '_')           // Replace spaces with underscores
+    .substring(0, 100);             // Enforce max length limit
+
+  const cleanExt = parsed.ext.replace(/[^a-zA-Z0-9.]/g, ''); // Ensure extension is clean
+  return `${cleanName}${cleanExt}`;
+}
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
@@ -58,3 +69,13 @@ export const uploadAvatar = multer({
 
 }).single("upload-profile");
 // const multer = ({ storage, filterImage })
+
+export const uploadFile = multer({
+    storage,
+    fileFilter: filterFile,
+    limits: {
+        fileSize: 50 * 1024 * 1024,
+        files: 1
+
+    }
+});

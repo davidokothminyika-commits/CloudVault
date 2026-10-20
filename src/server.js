@@ -7,6 +7,7 @@ import { verifyToken } from './middleware/auth.middleware.js';
 import apiRoutes from './routes/index.js';
 
 
+
 // db.connect((err) => {
 //     if (err) throw err;
 //     console.log("Database connected successfully");
@@ -35,7 +36,7 @@ async function startServer() {
 
     app.use(cookieParser(process.env.COOKIE_SECRET));
 
-    app.use('/auth', apiRoutes);
+    app.use('/api', apiRoutes);
 
     const environment = process.env.NODE_ENV || 'development';
     const publicDir = path.join(import.meta.dirname, '..', 'public');

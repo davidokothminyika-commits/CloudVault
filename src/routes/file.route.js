@@ -1,9 +1,10 @@
 import express from 'express';
-import { uploadFile } from '../controllers/file.controller.js';
+import { upload1File } from '../controllers/file.controller.js';
 import { verifyToken } from '../middleware/auth.middleware.js';
+import { uploadFile } from '../middleware/upload.middleware.js';
 
 const router = express.Router();
 
-router.post('/files/single', verifyToken, uploadFile);
+router.post('/files/single', verifyToken,uploadFile, upload1File);
 
 export default router;

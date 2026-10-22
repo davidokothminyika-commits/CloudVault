@@ -1,6 +1,6 @@
 import fs from 'fs';
 import multer from 'multer';
-import randomUUID from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import path from 'path';
 
 const dir = path.resolve('../../uploads/file');
@@ -53,6 +53,8 @@ const allowedFiles = Object.freeze({
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     ]
 });
+// const fileExt = file.extension.toLowerCase();
+// const fileMime = file.mimetype;
 
 const allowedZips = Object.freeze({
     extenstions: [
@@ -71,7 +73,9 @@ const allowedZips = Object.freeze({
 
 
 export const filterImage = (req, file, cb) => {
-    if(allowedImages.extensions.includes(file.extension) && allowedImages.mimetypes.includes(file.mimetype)) {
+    const fileExt = file.extension;
+    const fileMime = file.mimetype;
+    if(allowedImages.extensions.includes(fileExt) && allowedImages.mimetypes.includes(fileMime)) {
         cb(null, true);
     } else {
         cb(new Error("Invalid image type uploaded"), false);
@@ -79,7 +83,10 @@ export const filterImage = (req, file, cb) => {
 };
 
 export const filterMusic = (req, file, cb)  => {
-    if(allowedMusic.extensions.includes(file.extension.toLowercase()) && allowedMusic.extensions.mimetypes.includes(file.mimetype.toLowercase())) {
+    const fileExt = file.extension;
+    const fileMime = file.mimetype;
+
+    if(allowedMusic.extensions.includes(fileExt) && allowedMusic.extensions.mimetypes.includes(fileMime)) {
         cb(null, true);
     } else {
         cb(new Error(`Invalid music file Uploaded, the extenstion ${file.extenstion} is dissallowed`), false);
@@ -87,7 +94,10 @@ export const filterMusic = (req, file, cb)  => {
 };
 
 export const filterZip = (req, file, cb) => {
-    if (allowedZips.extenstions.includes(file.extension.toLowerCase()) && allowedZips.mimetypes.includes(file.mimetype.toLowercase())) {
+    const fileExt = file.extension;
+    const fileMime = file.mimetype;
+
+    if (allowedZips.extenstions.includes(fileExt) && allowedZips.mimetypes.includes(fileMime)) {
         cb(null, true);
     } else {
         cb(new Error(`Invalid zip file Uploaded, the extenstion ${file.extenstion} ${file.mimetype} is dissallowed`), false);
@@ -95,7 +105,10 @@ export const filterZip = (req, file, cb) => {
 }
 
 export const filterFile = (req, file, cb) => {
-    if (allowedFiles.extenstions.includes(file.extension) && allowedFiles.mimetypes.includes(file.mimetypes.toLowerCase())) {
+    const fileExt = file.extension;
+    const fileMime = file.mimetype;
+
+    if (allowedFiles.extenstions.includes(fileExt) || allowedFiles.mimetypes.includes(fileMime)) {
         cb(null, true);
     } else {
         cb(new Error(`Invalid type of file Uploaded, the extenstion ${file.extenstion} ${file.mimetype} is dissallowed`), false);
@@ -117,7 +130,7 @@ export const uploadFile = multer({
     storage,
     fileFilter: filterFile,
     limits: {
-        fileSize: 5 * 1024 *1024,
+        fileSize: 50 * 1024 *1024,
         files: 1
     }
 }).single('file');

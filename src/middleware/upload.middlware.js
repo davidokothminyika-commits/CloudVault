@@ -10,7 +10,7 @@ const allowedTypesImages = Object.freeze([
     'image/gif'
 ]);
 
-const allowedTypesFiles = Object.freeze[
+const allowedTypesFiles = Object.freeze([
     'application/pdf',
     'text/plain',
     'application/msword',
@@ -19,7 +19,7 @@ const allowedTypesFiles = Object.freeze[
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     'application/vnd.ms-powerpoint',
     'application/vnd.openxmlformats-officedocument.presentationml.presentation'
-];
+]);
 
 function filterImage(req, file, cb) {
     if (allowedTypesImages.includes(file.mimetype)) {
@@ -78,4 +78,4 @@ export const uploadFile = multer({
         files: 1
 
     }
-});
+}).single('file');

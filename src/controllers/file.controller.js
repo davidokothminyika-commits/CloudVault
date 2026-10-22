@@ -1,14 +1,15 @@
 import { unlink } from "node:fs/promises";
 import pool from '../config/db.js';
 
-export const uploadFile = async (req, res) => {
+////later add a controller to uload multiple files
+export const upload1File = async (req, res) => {
     let connection;
     let transactionStarted = false;
     let uploadedFilePath;
 
     try{
-        const userId = req.user?.id;
-
+        const userId = req.user?.userId ?? req.user?.userid ?? req.user?.id;
+        console.log(`From file controller... the user id uploading file is ${userId}`)
         if (!req.file) {
             return res.status(400).json({
                 success: false,
@@ -25,12 +26,13 @@ export const uploadFile = async (req, res) => {
         }
 
         const {
-            file: originalFileName,
+            originalname: originalFileName,
             filename: storeName,
             path: filePath,
-            mimetype: mimetype,
+            mimetype,
             size: fileSize
         } = req.file;
+
 
 
         if (!originalFileName || !storeName || !filePath) {
@@ -49,11 +51,11 @@ export const uploadFile = async (req, res) => {
         const [fileResult] = await connection.query(
             `INSERT INTO files
                 (   user_id,
-                    original_file_name,
-                    store_name,
+                    original_name,
+                    storage_name,
                     file_size,
                     mime_type,
-                    path
+                    storage_path
                 ) VALUES (?, ?, ?, ?, ?, ?)`,
                 [
                     userId,
@@ -103,7 +105,7 @@ export const uploadFile = async (req, res) => {
                 }
             }
         }
-        
+
         return res.status(500).json({
             success:false,
             message: "The file failed to upload try again later"

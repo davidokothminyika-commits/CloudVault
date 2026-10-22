@@ -2,7 +2,7 @@ import fs from "fs";
 import multer from "multer";
 import path from "path";
 
-const dir = path.resolve('src/uploads/avatar');
+const dir = path.resolve(import.meta.dirname, '../uploads/avatar');
 
 const allowedTypesImages = Object.freeze([
     'image/jpeg',

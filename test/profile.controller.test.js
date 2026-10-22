@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import pool from '../src/config/db.js';
-import { getProfile } from '../src/controllers/getProfiles.Controller.js';
+import { getProfile } from '../src/controllers/profiles.Controller.js';
 
 const originalQuery = pool.query;
 
@@ -88,6 +88,24 @@ describe('getProfile controller', () => {
         assert.equal(response.body.success, true);
         assert.deepEqual(response.body.user, mockUser);
         assert.deepEqual(response.body.socials, mockSocials);
+    });
+
+    it('converts stored filesystem avatar paths to public URLs', async () => {
+        pool.query = async (sql) => {
+            if (sql.includes('FROM users')) {
+                return [[{ id: 7, avatar_url: '/app/src/uploads/avatar/1791993108461.png' }], []];
+            }
+            if (sql.includes('FROM user_social_link')) {
+                return [[], []];
+            }
+            return [[], []];
+        };
+
+        const response = createResponse();
+        await getProfile({ user: { userId: 7 } }, response);
+
+        assert.equal(response.statusCode, 200);
+        assert.equal(response.body.user.avatar_url, '/uploads/avatar/1791993108461.png');
     });
 
     it('returns 500 when database query throws error', async () => {

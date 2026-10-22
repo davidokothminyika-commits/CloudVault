@@ -6,7 +6,7 @@ const loadProfile = async () => {
     const status = document.querySelector("[data-profile-status]");
 
     try {
-        const response = await fetch("/auth/profile/me", {
+        const response = await fetch("/api/profile/me1", {
             headers: { Accept: "application/json" },
             credentials: "same-origin"
         });
@@ -167,7 +167,7 @@ profileInfoForm?.addEventListener("submit", async (event) => {
 
     if (saveButton) saveButton.disabled = true;
     try {
-        const response = await fetch("/auth/profile/create", {
+        const response = await fetch("/api/profile/create", {
             method: "POST",
             headers: { Accept: "application/json" },
             credentials: "same-origin",

@@ -6,7 +6,6 @@ import { logout } from '../controllers/logout.controller.js';
 import { resetPassword, validateCode, validateEmail } from '../controllers/passwordReset.controller.js';
 import { user, users } from '../controllers/users.controller.js';
 import { verifyToken } from '../middleware/auth.middleware.js';
-import { verifyRole } from '../middleware/roles.middleware.js';
 import file from './file.route.js';
 import profileRoute from './profile.Routes.js';
 import { refreshAccessToken } from './refreshToken.route.js';
@@ -22,8 +21,8 @@ router.post('/auth/register', register);
 router.get('/users', users);
 router.post('/users/username/:username', user);
 router.post('/auth/refresh', refreshAccessToken);
-router.use("/profile", verifyToken, verifyRole('admin'), profileRoute);
-// router.use("/profile", verifyToken, verifyRole('user'), profileRoute);  ////how to protect a route by restricting only certain users
+router.use("/profile", verifyToken, profileRoute);
+// router.use("/profile", verifyToken, verifyRole('admin'), profileRoute);  ////how to protect a route by restricting only certain users
 router.post("/auth/logout", logout);
 router.post('/auth/forgotPassword', validateEmail);
 router.post('/auth/validatecode', validateCode);

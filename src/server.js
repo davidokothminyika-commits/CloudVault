@@ -41,6 +41,7 @@ async function startServer() {
     const environment = process.env.NODE_ENV || 'development';
     const publicDir = path.join(import.meta.dirname, '..', 'public');
 
+    app.use('/uploads/avatar', express.static(path.join(import.meta.dirname, 'uploads', 'avatar')));
     app.use(express.static(publicDir));
 
 

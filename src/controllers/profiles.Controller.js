@@ -1,5 +1,22 @@
 import fs from "node:fs/promises";
+import path from "node:path";
 import { default as pool } from "../config/db.js";
+
+const getAvatarUrl = (avatarPath) => {
+    if (!avatarPath) return null;
+
+    try {
+        const url = new URL(avatarPath);
+        if (["http:", "https:", "data:"].includes(url.protocol)) {
+            return avatarPath;
+        }
+    } catch {
+        // Stored filesystem paths from older uploads are converted below.
+    }
+
+    const filename = path.basename(avatarPath);
+    return filename ? `/uploads/avatar/${encodeURIComponent(filename)}` : null;
+};
 
 export const getProfile = async (req, res) => {
     try {
@@ -47,9 +64,14 @@ export const getProfile = async (req, res) => {
             [userId]
         );
 
+        const user = {
+            ...users[0],
+            avatar_url: getAvatarUrl(users[0].avatar_url)
+        };
+
         return res.status(200).json({
             success: true,
-            user: users[0],
+            user,
             socials
         });
 
@@ -78,6 +100,9 @@ export const createProfile = async (req, res) => {
         const userId = req.user?.userId ?? req.user?.userid ?? req.user?.id;
         const { fname, lname, phone, bio } = req.body ?? {};   // email removed unless used
         const uploadedFilePath = req.file?.path;
+        const avatarUrl = uploadedFilePath
+            ? `/uploads/avatar/${encodeURIComponent(path.basename(uploadedFilePath))}`
+            : null;
 
         if (userId == null) {
             return res.status(401).json({
@@ -177,7 +202,7 @@ export const createProfile = async (req, res) => {
                  phone      = VALUES(phone)`,
             [
                 userId,
-                uploadedFilePath,
+                avatarUrl,
                 fname.trim(),
                 lname.trim(),
                 bio?.trim() || null,
@@ -215,7 +240,7 @@ export const createProfile = async (req, res) => {
                 fname: fname.trim(),
                 lname: lname.trim(),
                 bio: bio?.trim() || null,
-                avatarPath: uploadedFilePath,
+                avatarPath: avatarUrl,
                 socialLinks
             }
         });
@@ -254,6 +279,9 @@ export const updateProfile = async (req, res) => {
         // 1. Gather optional fields from the body
         const { fname, lname, phone, bio } = req.body ?? {};
         const uploadedFilePath = req.file?.path;
+        const avatarUrl = uploadedFilePath
+            ? `/uploads/avatar/${encodeURIComponent(path.basename(uploadedFilePath))}`
+            : null;
 
         // 2. Optional: Parse social links ONLY if they were actually sent
         let socialLinks = null;
@@ -288,7 +316,7 @@ export const updateProfile = async (req, res) => {
                 phone      = COALESCE(?, phone)
              WHERE user_id = ?`,
             [
-                uploadedFilePath || null,
+                avatarUrl,
                 fname?.trim() || null,
                 lname?.trim() || null,
                 bio?.trim() || null,

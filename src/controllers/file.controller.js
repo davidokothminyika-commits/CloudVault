@@ -114,3 +114,9 @@ export const upload1File = async (req, res) => {
         connection?.release();
     }
 }
+///Delete the file
+export const deleteFile = async (req, res) => {
+
+}
+
+///Search fot the specific file

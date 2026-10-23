@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import db from '../src/config/db.js';
 import { login } from '../src/controllers/auth.controller.js';
 import { logout } from '../src/controllers/logout.controller.js';
+import { generateRefreshToken } from '../src/controllers/generateToken.controller.js';
+import { refreshAccessToken } from '../src/routes/refreshToken.route.js';
 
 const originalQuery = db.query;
 process.env.JWT_SECRET = 'test-secret';
@@ -44,6 +46,30 @@ describe('logout controller', () => {
         assert.deepEqual(Object.keys(response.clearedCookies), ['token', 'refreshToken']);
         assert.equal(response.clearedCookies.token.path, '/');
         assert.equal(response.clearedCookies.refreshToken.path, '/');
+    });
+});
+
+describe('refresh token route', () => {
+    beforeEach(() => {
+        process.env.JWT_SECRET = 'test-secret';
+        process.env.JWT_REFRESH_SECRET = 'refresh-secret';
+    });
+
+    it('issues a new access token when the refresh token is valid', () => {
+        const refreshToken = generateRefreshToken({
+            id: 1,
+            username: 'user',
+            email: 'user@example.com',
+            role: 'user'
+        });
+        const response = createResponse();
+
+        refreshAccessToken({ cookies: { refreshToken } }, response);
+
+        assert.equal(response.statusCode, 200);
+        assert.equal(response.body.success, true);
+        assert.ok(response.cookies.token.value);
+        assert.equal(response.cookies.token.options.path, '/');
     });
 });
 

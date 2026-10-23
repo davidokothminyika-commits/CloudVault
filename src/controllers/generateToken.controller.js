@@ -1,7 +1,10 @@
 import jwt from "jsonwebtoken";
 
-export const generateToken = (user) => {
+const getRefreshSecret = () => {
+    return process.env.JWT_REFRESH_TOKEN_SECRET || process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET;
+};
 
+export const generateToken = (user) => {
     return jwt.sign(
         {
             userId: user.id,
@@ -17,13 +20,14 @@ export const generateToken = (user) => {
 };
 
 export const generateRefreshToken = (user) => {
-    const secret = process.env.JWT_REFRESH_TOKEN_SECRET || process.env.JWT_SECRET;
-
     return jwt.sign(
         {
-            userId: user.id
+            userId: user.id,
+            userName: user.username,
+            email: user.email,
+            role: user.role
         },
-        secret,
+        getRefreshSecret(),
         {
             expiresIn: "7d"
         }

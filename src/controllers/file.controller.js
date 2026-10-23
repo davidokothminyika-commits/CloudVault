@@ -2,6 +2,7 @@ import fs from "fs/promises";
 import { unlink } from "node:fs/promises";
 import path from 'node:path';
 import pool from '../config/db.js';
+import { uploadDirectory } from "../config/storage.js";
 ////later add a controller to uload multiple files
 export const upload1File = async (req, res) => {
     let connection;
@@ -306,5 +307,91 @@ export const myFile = async (req, res) => {
             success: false,
             message: "Failed to retrieve your files"
         });
+    }
+}
+
+//download a file
+
+export const downloadFile = async (req, res) => {
+    try{
+        const uploadFileDirectory = path.resolve(uploadDirectory, "files");
+        const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
+        const fileId = req.params?.id;
+
+        if (!/^[1-9]\d*$/.test(fileId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid file id supplied"
+            });
+        }
+
+        const [files] = await pool.query(
+            `SELECT 
+                id,
+                storage_name,
+                original_name FROM files
+                WHERE id = ? AND user_id = ?
+                LIMIT 1`,
+                [fileId, userId]
+        );
+
+        if (!files || files.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "File not found"
+            });
+        }
+
+        const file = files[0];
+
+        const safeStorageName = path.basename(file.storage_name);
+        const filePath = path.resolve(uploadFileDirectory, safeStorageName);
+
+        if (path.dirname(filePath) !== uploadFileDirectory) {
+            return res.status(400).json({
+                success: false,
+                message: "Stored File is Invalid"
+            });
+        }
+/// Check if the file exists before initiating download
+        //  try {
+        //     await fs.promises.access(filePath, fs.constants.R_OK);
+        // } catch {
+        //     return res.status(404).json({
+        //         success: false,
+        //         message: "Stored file is unavailable"
+        //     });
+        // }
+
+        return res.download(filePath,
+            path.basename(file.original_name),
+            (err) => {
+                if (err) {
+                    if (res.headersSent) {
+                        return next(err);
+                    }
+
+                    console.error("File download error:", err);
+
+                    return res.status(500).json({
+                        success: false,
+                        message: "Unable to download the file"
+                    });
+                }
+            }
+    
+        )
+
+    } catch(err) {
+        console.error("Download file error:", err);
+
+        if (res.headersSent) {
+            return next(err);
+        }
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to download the file"
+        }); 
     }
 }

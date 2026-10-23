@@ -2,8 +2,10 @@ import fs from 'fs';
 import multer from 'multer';
 import { randomUUID } from 'node:crypto';
 import path from 'path';
+import { uploadDirectory } from '../config/storage.js';
 
-const dir = path.resolve('../../uploads/file');
+const fileDir = path.join(uploadDirectory, "file");
+// const fil1eDir = path.resolve('../../uploads/file');
 
 const allowedImages = Object.freeze({
     extensions: [
@@ -117,8 +119,8 @@ export const filterFile = (req, file, cb) => {
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        fs.mkdirSync(dir, {recursive: true});
-        cb(null, dir);
+        fs.mkdirSync(fileDir, {recursive: true});
+        cb(null, fileDir);
     },
     filename: (req, file, cb) => {
         const name = randomUUID() + path.extname(file.originalname);

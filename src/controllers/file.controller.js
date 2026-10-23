@@ -201,4 +201,110 @@ export const deleteFile = async (req, res) => {
     }
 };
 
+// list your files
+export const myFiles = async (req, res) => {
+    try{
+    const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
+
+    if (!userId) {
+        return res.status(401).json({
+            success: false,
+            message: "You must be logged in to continue"
+        });
+    }
+
+    const [files] = await pool.query(
+        `SELECT 
+            id,
+            original_name,
+            storage_name,
+            mime_type,
+            file_size,
+            created_at
+                FROM files
+                WHERE user_id = ?
+                    ORDER BY created_at DESC`,
+                [userId]
+                    
+    );
+
+    if (!files || files.length === 0) {
+        return res.status(200).json({
+            success: false,
+            message: "No files uploaded yet"
+        });
+    }
+
+    return res.status(200).json({
+        success: true,
+        message: "File retrieved successfully",
+        count: files.length,
+        files
+    });
+
+    } catch(err) {
+        console.error(err.message);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve your files"
+        });
+    }
+}
+
 ///Search fot the specific file
+export const myFile = async (req, res) => {
+    try{
+    const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
+    const fileId = req.params?.id;
+
+    if (!userId) {
+        return res.status(401).json({
+            success: false,
+            message: "You must be logged in to continue"
+        });
+    }
+    if (!fileId) {
+        return res.status(401).json({
+            success: false,
+            message: "You must input a file id/name to look for"
+        });
+    }
+
+    const [files] = await pool.query(
+        `SELECT 
+            id,
+            original_name,
+            storage_name,
+            mime_type,
+            file_size,
+            created_at
+                FROM files
+                WHERE user_id = ? AND id = ?
+                    ORDER BY created_at DESC`,
+                [userId, fileId]
+                    
+    );
+
+    if (!files || files.length === 0) {
+        return res.status(200).json({
+            success: false,
+            message: "No files uploaded yet"
+        });
+    }
+    const file = files[0];
+
+    return res.status(200).json({
+        success: true,
+        message: "File retrieved successfully",
+        count: file.length,
+        file
+    });
+
+    } catch(err) {
+        console.error(err.message);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve your files"
+        });
+    }
+}

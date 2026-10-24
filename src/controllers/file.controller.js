@@ -202,6 +202,62 @@ export const deleteFile = async (req, res) => {
     }
 };
 
+//trash file
+export const trashFile = async (req, res) => {
+    const fileId = req.params?.Id;
+    const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
+
+    if (!/^[1-9]\d*$/.test(fileId)) {
+        return res.status(400).json({
+            success:false,
+            message: "Invalid file id supplied"
+        });
+    }
+
+    try {
+        const [rows] = await pool.query(
+            `UPDATE files
+                SET deleted_at = NOW()
+                WHERE user_id = ? AND id = ?`,
+                [userId, fileId]
+        );
+
+        if (rows.affectedRows === 0) {
+            return res.status(409).json({
+                success: false,
+                message: "File not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "File added to trash"
+        });
+
+    } catch (err) {
+        console.error(err.message);
+        return next(err);
+    }
+}
+/// list trsh files
+export const listTrash = async (req, res) => {
+    try{
+    const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
+    const fileId = req.params?.id;
+
+    if (!/^[1-9]\d*$/.test(fileId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid file id supplied"
+            });
+        }
+        
+    }catch (err) {
+        console.error(err.message);
+        return next(err);
+    }
+
+}
 // list your files
 export const myFiles = async (req, res) => {
     try{

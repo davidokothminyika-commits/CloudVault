@@ -314,7 +314,7 @@ export const myFile = async (req, res) => {
 
 export const downloadFile = async (req, res) => {
     try{
-        const uploadFileDirectory = path.resolve(uploadDirectory, "files");
+        const uploadFileDirectory = path.resolve(uploadDirectory, "file");
         const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
         const fileId = req.params?.id;
 
@@ -362,6 +362,8 @@ export const downloadFile = async (req, res) => {
         //         message: "Stored file is unavailable"
         //     });
         // }
+        console.log(filePath);
+        console.log(safeStorageName);
 
         return res.download(filePath,
             path.basename(file.original_name),

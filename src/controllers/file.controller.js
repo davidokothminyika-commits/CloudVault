@@ -250,8 +250,27 @@ export const listTrash = async (req, res) => {
                 success: false,
                 message: "Invalid file id supplied"
             });
-        }
-        
+    }
+
+    const [rows]  = await pool.query(
+        `SELECT
+            user_id,
+            original_name,
+            mime_type,
+            file_size,
+            deleted_at,
+            created_at
+                FROM files
+            WHERE id = ? AND user_id = ?`,
+            [fileId, userId]
+    );
+
+    const files = rows;
+
+    if (!files) {
+        return res.status()
+    }
+
     }catch (err) {
         console.error(err.message);
         return next(err);

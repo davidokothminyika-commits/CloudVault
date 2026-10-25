@@ -296,9 +296,10 @@ export const myFiles = async (req, res) => {
             storage_name,
             mime_type,
             file_size,
-            created_at
+            created_at,
+            deleted_at
                 FROM files
-                WHERE user_id = ?
+                WHERE deleted_at = 'null AND user_id = ?'
                     ORDER BY created_at DESC`,
                 [userId]
                     
@@ -385,6 +386,61 @@ export const myFile = async (req, res) => {
     }
 }
 
+///rename a file patch request
+export const renameFile = async (req, res) => {
+    try{
+        const fileId = req.params?.id;
+        const name = req.body?.name;
+        const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
+
+        if (!/^[1-9]\d*$/.test(fileId)) {
+            return res.status(400).json({
+                success: false,
+                message:"Invalid file id"
+            });
+        }
+
+        if (!name) {
+            return res.status(400).json({
+                success:false,
+                message: "Invalid file name"
+            });
+        }
+
+        const [rows ] = await pool.query(
+            `UPDATE files
+                SET original_name = ?
+                WHERE id = ? AND user_id = ?
+                LIMIT 1`,
+                [name, fileId, userId]
+        );
+
+        if(rows.affectedRows === 0) {
+            return res.status(404).json({
+                success:false,
+                message: "failed to update the file name"
+            });
+        }
+        const file = rows[0];
+
+        return res.status(200).json({
+            success:true,
+            message: "File name update successful",
+            file: file
+        });
+
+    } catch (err) {
+        console.error(err.message);
+        
+        
+        return res.status(500).json({
+            success: false,
+            message:"failed to update file name"
+        });
+        throw err;
+    }
+    
+}
 //download a file
 
 export const downloadFile = async (req, res) => {

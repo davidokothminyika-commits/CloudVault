@@ -545,3 +545,35 @@ export const downloadFile = async (req, res) => {
         }); 
     }
 }
+///search by file name
+export const searchFile = async (req, res) => {
+
+}
+///sorting by upload_date, file_size, or name.
+export const sortFile = async (req, res) => {
+    try{
+        const sortBy = req.query.sortBy || 'created_at';
+        const order = (req.query.order || 'desc').toLowerCase();
+
+        const allowedColumns = ['name', 'file_size', 'created_at'];
+        const allowedOrders = ['asc', 'desc'];
+
+         if (!allowedColumns.includes(sortBy)) {
+        return res.status(400).json({ error: 'Invalid sortBy column' });
+        }
+        if (!allowedOrders.includes(order)) {
+            return res.status(400).json({ error: 'Invalid order direction' });
+        }
+        // 3. Construct the query using the validated parameters
+        // (SQL column/order identifiers cannot be passed via dynamic placeholders '?', 
+        // so we inject them after strict validation above)
+        const sql = `SELECT name, file_size, created_at FROM file ORDER BY ${sortBy} ${order}`;
+        
+        const [rows] = await db.query(sql);
+        
+        // 4. Return the sorted files
+        res.json(rows);
+    } catch (err) {
+
+    }
+}

@@ -311,11 +311,12 @@ export const myFiles = async (req, res) => {
             created_at,
             deleted_at
                 FROM files
-                WHERE deleted_at = 'null AND user_id = ?'
+                WHERE deleted_at IS NULL AND user_id = ?
                     ORDER BY created_at DESC`,
                 [userId]
                     
     );
+    console.log(files);
 
     if (!files || files.length === 0) {
         return res.status(200).json({

@@ -116,91 +116,7 @@ export const upload1File = async (req, res) => {
         connection?.release();
     }
 }
-///Delete the file
-export const deleteFile = async (req, res) => {
-    const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
-    const fileId = req.params?.id;
 
-    if (!userId) {
-        return res.status(401).json({
-            success: false,
-            message: "Please login to continue"
-        });
-    }
-
-    if (!fileId || !/^[1-9]\d*$/.test(fileId)) {
-        return res.status(400).json({
-            success: false,
-            message: "Invalid file ID"
-        });
-    }
-
-    try {
-        const [rows] = await pool.query(
-            `SELECT id, user_id, storage_path, file_size
-             FROM files
-             WHERE id = ? AND user_id = ?`,
-            [fileId, userId]
-        );
-
-        const file = rows[0];
-
-        if (!file) {
-            return res.status(404).json({
-                success: false,
-                message: "File not found"
-            });
-        }
-
-        const uploadDirectory = path.resolve('uploads');
-        const filePath = path.resolve(uploadDirectory, file.storage_path);
-
-        // if (
-        //     filePath === uploadDirectory ||
-        //     !filePath.startsWith(uploadDirectory + path.sep)
-        // ) {
-        //     return res.status(400).json({
-        //         success: false,
-        //         message: "Invalid file storage path"
-        //     });
-        // }
-
-        try {
-            await fs.unlink(filePath);
-        } catch (err) {
-            if (err.code !== 'ENOENT') {
-                throw err;
-            }
-        }
-        const [result] = await pool.query(
-            `DELETE FROM files
-             WHERE id = ? AND user_id = ?`,
-            [fileId, userId]
-        );
-
-        if (result.affectedRows !== 1) {
-            return res.status(409).json({
-                success: false,
-                message: "File record could not be deleted"
-            });
-        }
-
-        return res.status(200).json({
-            success: true,
-            message: "File deleted successfully",
-            fileId: file.id
-        });
-
-    } catch (err) {
-
-        console.error("File deletion failed:", err);
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to delete the specified file. Please try again later."
-        });
-    }
-};
 
 //trash file
 export const trashFile = async (req, res) => {
@@ -289,6 +205,94 @@ export const listTrash = async (req, res) => {
     }
 
 }
+
+///later if an option for permanent delete is added update this controller
+//empty trash(delete Permanently)
+///Delete the file
+export const deleteFile = async (req, res) => {
+    const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
+    const fileId = req.params?.id;
+
+    if (!userId) {
+        return res.status(401).json({
+            success: false,
+            message: "Please login to continue"
+        });
+    }
+
+    if (!fileId || !/^[1-9]\d*$/.test(fileId)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid file ID"
+        });
+    }
+
+    try {
+        const [rows] = await pool.query(
+            `SELECT id, user_id, storage_path, file_size
+             FROM files
+             WHERE id = ? AND user_id = ? AND deleted_at IS NOT NULL`,
+            [fileId, userId]
+        );
+
+        const file = rows[0];
+
+        if (!file) {
+            return res.status(404).json({
+                success: false,
+                message: "File not found"
+            });
+        }
+
+        const uploadDirectory = path.resolve('uploads');
+        const filePath = path.resolve(uploadDirectory, file.storage_path);
+
+        // if (
+        //     filePath === uploadDirectory ||
+        //     !filePath.startsWith(uploadDirectory + path.sep)
+        // ) {
+        //     return res.status(400).json({
+        //         success: false,
+        //         message: "Invalid file storage path"
+        //     });
+        // }
+
+        try {
+            await fs.unlink(filePath);
+        } catch (err) {
+            if (err.code !== 'ENOENT') {
+                throw err;
+            }
+        }
+        const [result] = await pool.query(
+            `DELETE FROM files
+             WHERE id = ? AND user_id = ?`,
+            [fileId, userId]
+        );
+
+        if (result.affectedRows !== 1) {
+            return res.status(409).json({
+                success: false,
+                message: "File record could not be deleted"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "File deleted successfully",
+            fileId: file.id
+        });
+
+    } catch (err) {
+
+        console.error("File deletion failed:", err);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to delete the specified file. Please try again later."
+        });
+    }
+};
 // list your files
 export const myFiles = async (req, res) => {
     try{

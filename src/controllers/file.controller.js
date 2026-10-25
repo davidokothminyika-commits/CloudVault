@@ -204,7 +204,7 @@ export const deleteFile = async (req, res) => {
 
 //trash file
 export const trashFile = async (req, res) => {
-    const fileId = req.params?.Id;
+    const fileId = req.params?.id;
     const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
 
     if (!/^[1-9]\d*$/.test(fileId)) {
@@ -243,37 +243,49 @@ export const trashFile = async (req, res) => {
 export const listTrash = async (req, res) => {
     try{
     const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
-    const fileId = req.params?.id;
+    // const fileId = req.params?.id;
 
-    if (!/^[1-9]\d*$/.test(fileId)) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid file id supplied"
-            });
-    }
-
+    // if (!/^[1-9]\d*$/.test(fileId)) {
+    //         return res.status(400).json({
+    //             success: false,
+    //             message: "Invalid file id supplied"
+    //         });
+    // }
+    console.log(userId);
+    
     const [rows]  = await pool.query(
         `SELECT
-            user_id,
-            original_name,
-            mime_type,
-            file_size,
-            deleted_at,
-            created_at
-                FROM files
-            WHERE id = ? AND user_id = ?`,
-            [fileId, userId]
+        id,
+        user_id,
+        original_name,
+        mime_type,
+        file_size,
+        deleted_at,
+        created_at
+        FROM files
+        WHERE user_id = ? AND deleted_at !="null" `,
+        [userId]
     );
 
     const files = rows;
+    console.log(files);
 
     if (!files) {
         return res.status()
     }
 
-    }catch (err) {
+    return res.status(200).json({
+        success:true,
+        message:"Files in trash retrived successfully",
+        files: files
+    })
+
+    } catch (err) {
         console.error(err.message);
-        return next(err);
+        return res.status(500).json({
+            success:false,
+            message:"Error listing files in trash"
+        });
     }
 
 }

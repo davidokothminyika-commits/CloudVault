@@ -177,7 +177,8 @@ export const listTrash = async (req, res) => {
         mime_type,
         file_size,
         deleted_at,
-        created_at
+        created_at,
+        updated_at
         FROM files
         WHERE user_id = ? AND deleted_at !="null" `,
         [userId]
@@ -206,6 +207,58 @@ export const listTrash = async (req, res) => {
 
 }
 
+//restore trash
+export const restoreTrash = async (req, res) => {
+    const fileId = req.params?.id;
+    const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
+   
+    if (!userId) {
+        return res.status(401).json({
+            success: false,
+            message: "Please login to continue"
+        });
+    }
+
+    if (!fileId || !/^[1-9]\d*$/.test(fileId)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid file ID"
+        });
+
+    }
+    try {
+
+        const [rows] = await pool.query(
+            `UPDATE files
+            SET deleted_at = NULL
+            WHERE id = ? AND user_id = ?`,
+            [fileId, userId]
+        );
+
+        if (rows.affectedRows === 0) {
+            return res.status(404).json({
+                success: true,
+                message: "File already moved from trash"
+            });
+        }
+
+        const file = rows[0];
+
+        return res.status(200).json({
+            success: true,
+            message: "File restored successfuly",
+            file
+        });
+
+    }
+     catch (err) {
+        console.error(err.message);
+        return res.status(500).json({
+            success:false,
+            message:"Failed to restore file"
+        })
+    }
+}
 ///later if an option for permanent delete is added update this controller
 //empty trash(delete Permanently)
 ///Delete the file

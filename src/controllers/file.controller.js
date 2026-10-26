@@ -346,10 +346,24 @@ export const deleteFile = async (req, res) => {
         });
     }
 };
-// list your files
+// list your files ==> also here is where we set how we sort our files 
 export const myFiles = async (req, res) => {
     try{
     const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
+
+    const sortBy = req.query.sort_by || 'created_at';
+    const order = req.query.order || 'DESC';
+
+    const allowedColumns = {
+        name: 'original_name',
+        size: 'file_size',
+        created_at: 'created_at'
+    };
+
+    const allowedOrders = ['ASC', 'DESC'];
+
+    const dbSortColumn = allowedColumns[sortBy] || 'created_at';
+    const dbOrder = allowedOrders.includes(order.toUpperCase()) ? order.toUpperCase() : 'ASC';
 
     if (!userId) {
         return res.status(401).json({
@@ -369,7 +383,7 @@ export const myFiles = async (req, res) => {
             deleted_at
                 FROM files
                 WHERE deleted_at IS NULL AND user_id = ?
-                    ORDER BY created_at DESC`,
+                    ORDER BY ${dbSortColumn} ${dbOrder}`,
                 [userId]
                     
     );

@@ -155,72 +155,70 @@ export const trashFile = async (req, res) => {
         return next(err);
     }
 }
-/// list trsh files adnd sort by the colun in the rrequired order
+/// list trsh files adnd sort by the colun in the rrequired order//ading search functionality in the trash
 export const listTrash = async (req, res) => {
-    try{
-    const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
-    // const fileId = req.params?.id;
+    try {
+        const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
 
-    // if (!/^[1-9]\d*$/.test(fileId)) {
-    //         return res.status(400).json({
-    //             success: false,
-    //             message: "Invalid file id supplied"
-    //         });
-    // }
-    console.log(userId);
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: "You must be logged in to continue"
+            });
+        }
 
-    const sortBy = req.query.sort_by || 'deleted_at';
-    const order = req.query.order || 'DESC';
+        const allowedColumns = {
+            name: "original_name",
+            size: "file_size",
+            deleted_at: "deleted_at"
+        };
 
-    const allowedColumns = {
-        name: 'original_name',
-        size: 'file_size',
-        deleted_at: 'deleted_at'
-    }
+        const sortBy = typeof req.query.sort_by === "string" ? req.query.sort_by : "deleted_at";
+        const requestedOrder = typeof req.query.order === "string" ? req.query.order.toUpperCase() : "DESC";
+        const searchQuery = typeof req.query.search === "string" ? req.query.search.trim() : "";
 
-    const allowedOrders = ['ASC', 'DESC'];
+        const dbSortColumn = allowedColumns[sortBy] ?? "deleted_at";
+        const dbOrder = ["ASC", "DESC"].includes(requestedOrder) ? requestedOrder : "DESC";
 
-    const dbSortColumn = allowedColumns[sortBy] || 'deleted_at';
-    const dbOrder = allowedOrders.includes(order.toUpperCase()) ? order.toUpperCase() : 'DESC'
-    
-    const [rows]  = await pool.query(
-        `SELECT
-        id,
-        user_id,
-        original_name,
-        mime_type,
-        file_size,
-        deleted_at,
-        created_at,
-        updated_at
+        const queryParams = [userId];
+        let searchSQL = "";
+
+        if (searchQuery) {
+            searchSQL = " AND original_name LIKE ?";
+            queryParams.push(`%${searchQuery}%`);
+        }
+
+        const [files] = await pool.query(
+            `SELECT
+                id,
+                user_id,
+                original_name,
+                mime_type,
+                file_size,
+                deleted_at,
+                created_at,
+                updated_at
             FROM files
-            WHERE user_id = ? AND deleted_at !="null
-                ORDER BY ${dbSortColumn} ${dbOrder}" `,
-        [userId]
-    );
+            WHERE deleted_at IS NOT NULL
+                AND user_id = ?${searchSQL}
+            ORDER BY ${dbSortColumn} ${dbOrder}`,
+            queryParams
+        );
 
-    const files = rows;
-    console.log(files);
-
-    if (!files) {
-        return res.status()
-    }
-
-    return res.status(200).json({
-        success:true,
-        message:"Files in trash retrived successfully",
-        files: files
-    })
-
+        return res.status(200).json({
+            success: true,
+            message: files.length ? "Files in trash retrieved successfully" : "No files found in trash",
+            count: files.length,
+            files
+        });
     } catch (err) {
-        console.error(err.message);
+        console.error("Error listing trash files:", err);
         return res.status(500).json({
-            success:false,
-            message:"Error listing files in trash"
+            success: false,
+            message: "Error listing files in trash"
         });
     }
-
-}
+};
 
 //restore trash
 export const restoreTrash = async (req, res) => {

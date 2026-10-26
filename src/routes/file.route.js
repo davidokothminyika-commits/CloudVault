@@ -6,8 +6,8 @@ import { uploadFile } from '../middleware/upload.middleware.js';
 const router = express.Router();
 
 router.post('/files/single', verifyToken,uploadFile, upload1File);
-router.delete('/files/:id', verifyToken, trashFile);///trash
-router.delete('/files/delete/:id', verifyToken, deleteFile);
+router.delete('/files/:id/trash', verifyToken, trashFile);///trash
+router.delete('/files/:id/delete', verifyToken, deleteFile);
 router.get('/files/trash', verifyToken, listTrash);
 router.get('/files', verifyToken, myFiles);
 router.get('/file/:id', verifyToken, myFile);

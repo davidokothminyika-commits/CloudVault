@@ -155,7 +155,7 @@ export const trashFile = async (req, res) => {
         return next(err);
     }
 }
-/// list trsh files
+/// list trsh files adnd sort by the colun in the rrequired order
 export const listTrash = async (req, res) => {
     try{
     const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
@@ -168,6 +168,20 @@ export const listTrash = async (req, res) => {
     //         });
     // }
     console.log(userId);
+
+    const sortBy = req.query.sort_by || 'deleted_at';
+    const order = req.query.order || 'DESC';
+
+    const allowedColumns = {
+        name: 'original_name',
+        size: 'file_size',
+        deleted_at: 'deleted_at'
+    }
+
+    const allowedOrders = ['ASC', 'DESC'];
+
+    const dbSortColumn = allowedColumns[sortBy] || 'deleted_at';
+    const dbOrder = allowedOrders.includes(order.toUpperCase()) ? order.toUpperCase() : 'DESC'
     
     const [rows]  = await pool.query(
         `SELECT
@@ -179,8 +193,9 @@ export const listTrash = async (req, res) => {
         deleted_at,
         created_at,
         updated_at
-        FROM files
-        WHERE user_id = ? AND deleted_at !="null" `,
+            FROM files
+            WHERE user_id = ? AND deleted_at !="null
+                ORDER BY ${dbSortColumn} ${dbOrder}" `,
         [userId]
     );
 
@@ -385,7 +400,6 @@ export const myFiles = async (req, res) => {
                 WHERE deleted_at IS NULL AND user_id = ?
                     ORDER BY ${dbSortColumn} ${dbOrder}`,
                 [userId]
-                    
     );
     console.log(files);
 

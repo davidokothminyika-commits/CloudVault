@@ -362,12 +362,14 @@ export const deleteFile = async (req, res) => {
     }
 };
 // list your files ==> also here is where we set how we sort our files 
+///search by file name
 export const myFiles = async (req, res) => {
     try{
     const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
 
     const sortBy = req.query.sort_by || 'created_at';
     const order = req.query.order || 'DESC';
+    const searchQuery = req.query.search || '';
 
     const allowedColumns = {
         name: 'original_name',
@@ -381,11 +383,22 @@ export const myFiles = async (req, res) => {
     const dbOrder = allowedOrders.includes(order.toUpperCase()) ? order.toUpperCase() : 'ASC';
 
     if (!userId) {
-        return res.status(401).json({
-            success: false,
-            message: "You must be logged in to continue"
-        });
+            return res.status(401).json({
+                success: false,
+                message: "You must be logged in to continue"
+            });
+        }
+
+    const queryParams = [userId];
+
+    let searchSQL = '';
+
+    if (searchQuery.trim() !=='') {
+        searchSQL = ` AND original_name LIKE ? `;
+
+        queryParams.push(`%${searchQuery.trim()}%`);
     }
+    console.log(queryParams);
 
     const [files] = await pool.query(
         `SELECT 
@@ -398,8 +411,9 @@ export const myFiles = async (req, res) => {
             deleted_at
                 FROM files
                 WHERE deleted_at IS NULL AND user_id = ?
+                ${searchSQL}
                     ORDER BY ${dbSortColumn} ${dbOrder}`,
-                [userId]
+                queryParams
     );
     console.log(files);
 
@@ -626,10 +640,7 @@ export const downloadFile = async (req, res) => {
         }); 
     }
 }
-///search by file name
-export const searchFile = async (req, res) => {
 
-}
 ///sorting by upload_date, file_size, or name.
 export const sortFile = async (req, res) => {
     try{

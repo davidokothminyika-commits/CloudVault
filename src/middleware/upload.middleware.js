@@ -5,6 +5,10 @@ import path from 'path';
 import { uploadDirectory } from '../config/storage.js';
 
 const fileDir = path.join(uploadDirectory, "file");
+const videoDir = path.join(uploadDirectory, "video");
+const audioDir = path.join(uploadDirectory, "audio");
+const zipDir = path.join(uploadDirectory, "zipfiles");
+const imageDir = path.join(uploadDirectory, "images");
 // const fil1eDir = path.resolve('../../uploads/file');
 
 const allowedImages = Object.freeze({
@@ -73,7 +77,39 @@ const allowedZips = Object.freeze({
     ]
 });
 
+const allowedVideos = Object.freeze({
+  extension: [
+    '.mp4',
+    '.mpeg',
+    '.ogv',
+    '.webm',
+    '.mov',
+    '.avi',
+    '.flv'
+],
+  mimetypes: [
+    'video/mp4',
+    'video/mpeg',
+    'video/ogg',
+    'video/webm',
+    'video/quicktime',
+    'video/x-msvideo',
+    'video/x-flv'
+]
+  
+});
 
+export const filterVideos = (req, file, cb) => {
+    const videoMime = file.mimetype;
+    const videoExt = file.extname;
+
+    if(allowedVideos.includes.mimetype(videoMime) && allowedVideos.includes.extension(videoExt)) {
+        cb(null, true);
+    } else {
+        cb(new Error("Invalid Video file uploaded"), false);
+    }
+
+}
 export const filterImage = (req, file, cb) => {
     const fileExt = file.extension;
     const fileMime = file.mimetype;
@@ -84,7 +120,7 @@ export const filterImage = (req, file, cb) => {
     }
 };
 
-export const filterMusic = (req, file, cb)  => {
+export const filterAudio = (req, file, cb)  => {
     const fileExt = file.extension;
     const fileMime = file.mimetype;
 
@@ -117,7 +153,51 @@ export const filterFile = (req, file, cb) => {
     }
 };
 
-const storage = multer.diskStorage({
+const vidStorage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        fs.mkdirSync(videoDir, {recursive: true});
+        cb(null, videoDir);
+    },
+    filename: (req, file, cb) => {
+        const name = randomUUID() + path.extname(file. originalname);
+        cb(null, name);
+    }
+});
+
+const imgStorage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        fs.mkdirSync(imageDir, {recursive: true});
+        cb(null, imageDir);
+    },
+    filename: (req, file, cb) => {
+        const name = randomUUID() + path.extname(file.originalname);
+        cb(null, name);
+    }
+});
+
+const AudioStorage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        fs.mkdirSync(audioDir, {recursive: true});
+        cb(null, audioDir);
+    },
+    filename: (req, file, cb) => {
+        const name = randomUUID() + path.extname(file.originalname);
+        cb(null, name);
+    }
+});
+
+const zipStorage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        fs.mkdirSync(zipDir, {recursive : true}),
+        cb(null, zipDir);
+    },
+    filename: (req, file, cb) => {
+        const name = randomUUID()+ path.extname(file.originalname);
+        cb(null, name);
+    }
+});
+
+const fileStorage = multer.diskStorage({
     destination: (req, file, cb) => {
         fs.mkdirSync(fileDir, {recursive: true});
         cb(null, fileDir);
@@ -128,11 +208,45 @@ const storage = multer.diskStorage({
     }
 });
 
+export const uploadVideo = multer({
+    vidStorage,
+    fileFilter: filterVideos,
+    limits:{
+        fileSize: 100 * 1024 * 1024,
+        file: 3
+    }
+}).array('videos');
+
+export const uploadImg = multer({
+    imgStorage,
+    fileFilter: filterImage,
+    limits: {
+        fileSize: 50 * 1024 *1024,
+        files: 3
+    }
+}).array('images');
+export const uploadAudio = multer({
+    AudioStorage,
+    fileFilter: filterAudio,
+    limits:{
+        fileSize: 100 * 1024 * 1024,
+        file: 3
+    }
+}).array('audio');
+
+export const uploadZip = multer({
+    zipStorage,
+    fileFilter: filterZip,
+    limits: {
+        fileSize: 50 * 1024 *1024,
+        files: 3
+    }
+}).array('zip');
 export const uploadFile = multer({
-    storage,
+    fileStorage,
     fileFilter: filterFile,
     limits: {
         fileSize: 50 * 1024 *1024,
-        files: 1
+        files: 3
     }
-}).single('file');
+}).array('file');

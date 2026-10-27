@@ -46,7 +46,7 @@ const allowedMusic = Object.freeze({
 });
 
 const allowedFiles = Object.freeze({
-    extenstions: [
+    extensions: [
         '.pdf',
         '.txt',
         '.doc',
@@ -63,7 +63,7 @@ const allowedFiles = Object.freeze({
 // const fileMime = file.mimetype;
 
 const allowedZips = Object.freeze({
-    extenstions: [
+    extensions: [
         '.zip',
         '.tar',
         '.gz',
@@ -105,54 +105,82 @@ export const filterVideos = (req, file, cb) => {
     const videoMime = file.mimetype;
     const videoExt = getFileExt(file);
 
-    if(allowedVideos.includes.mimetype(videoMime) && allowedVideos.includes.extension(videoExt)) {
+    if(allowedVideos.mimetypes.includes(videoMime) && allowedVideos.extension.includes(videoExt)) {
         cb(null, true);
-    } else {
-        cb(new Error("Invalid Video file uploaded"), false);
-    }
+    } 
+    const error = new Error(
+        "Unsupported video format. Please upload a supported video file."
+    );
 
-}
+    error.code = "INVALID_VIDEO_TYPE";
+
+    return cb(error);
+
+};
+
 export const filterImage = (req, file, cb) => {
     const fileExt = getFileExt(file);
     const fileMime = file.mimetype;
+    console.log(fileExt);
+    console.log(fileMime);
     if(allowedImages.extensions.includes(fileExt) && allowedImages.mimetypes.includes(fileMime)) {
         cb(null, true);
-    } else {
-        cb(new Error("Invalid image type uploaded"), false);
-    }
+    } 
+    const error = new Error(
+        "Unsupported image format. Please upload a supported image file."
+    );
+
+    error.code = "INVALID_IMAGE_TYPE";
+
+    return cb(error);
 };
 
 export const filterAudio = (req, file, cb)  => {
     const fileExt = getFileExt(file);
     const fileMime = file.mimetype;
 
-    if(allowedMusic.extensions.includes(fileExt) && allowedMusic.extensions.mimetypes.includes(fileMime)) {
+    if(allowedMusic.extensions.includes(fileExt) && allowedMusic.mimetypes.includes(fileMime)) {
         cb(null, true);
-    } else {
-        cb(new Error(`Invalid music file Uploaded, the extenstion ${file.extenstion} is dissallowed`), false);
-    }
+    } 
+    const error = new Error(
+        "Unsupported audio format. Please upload a supported audio file."
+    );
+
+    error.code = "INVALID_AUDIO_TYPE";
+
+    return cb(error);
 };
 
 export const filterZip = (req, file, cb) => {
     const fileExt = getFileExt(file);
     const fileMime = file.mimetype;
 
-    if (allowedZips.extenstions.includes(fileExt) && allowedZips.mimetypes.includes(fileMime)) {
+    if (allowedZips.extensions.includes(fileExt) && allowedZips.mimetypes.includes(fileMime)) {
         cb(null, true);
-    } else {
-        cb(new Error(`Invalid zip file Uploaded, the extenstion ${file.extenstion} ${file.mimetype} is dissallowed`), false);
-    }
+    } 
+    const error = new Error(
+        "Unsupported zip format. Please upload a supported zip file."
+    );
+
+    error.code = "INVALID_ZIP_TYPE";
+
+    return cb(error);
 }
 
 export const filterFile = (req, file, cb) => {
     const fileExt = getFileExt(file);
     const fileMime = file.mimetype;
 
-    if (allowedFiles.extenstions.includes(fileExt) || allowedFiles.mimetypes.includes(fileMime)) {
+    if (allowedFiles.extensions.includes(fileExt) && allowedFiles.mimetypes.includes(fileMime)) {
         cb(null, true);
-    } else {
-        cb(new Error(`Invalid type of file Uploaded, the extenstion ${file.extenstion} ${file.mimetype} is dissallowed`), false);
-    }
+    } 
+    const error = new Error(
+        "Unsupported file format. Please upload a supported file."
+    );
+
+    error.code = "INVALID_FILE_TYPE";
+
+    return cb(error);
 };
 
 const vidStorage = multer.diskStorage({

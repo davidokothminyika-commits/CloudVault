@@ -11,7 +11,7 @@ export const upload1File = async (req, res) => {
 
     try{
         const userId = req.user?.userId ?? req.user?.userid ?? req.user?.id;
-        console.log(`From file controller... the user id uploading file is ${userId}`)
+        console.log(`From file controller... the user id ${userId} is uploading file `)
         if (!req.file) {
             return res.status(400).json({
                 success: false,

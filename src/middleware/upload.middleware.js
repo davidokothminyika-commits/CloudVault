@@ -13,10 +13,10 @@ const imageDir = path.join(uploadDirectory, "images");
 
 const allowedImages = Object.freeze({
     extensions: [
-        'jpeg',
-        'jpg',
+        '.jpeg',
+        '.jpg',
         '.png',
-        'gif',
+        '.gif',
         '.webp'
     ],
     mimetypes: [
@@ -99,9 +99,11 @@ const allowedVideos = Object.freeze({
   
 });
 
+const getFileExt = (file) => path.extname(file.originalname).toLowerCase();
+
 export const filterVideos = (req, file, cb) => {
     const videoMime = file.mimetype;
-    const videoExt = file.extname;
+    const videoExt = getFileExt(file);
 
     if(allowedVideos.includes.mimetype(videoMime) && allowedVideos.includes.extension(videoExt)) {
         cb(null, true);
@@ -111,7 +113,7 @@ export const filterVideos = (req, file, cb) => {
 
 }
 export const filterImage = (req, file, cb) => {
-    const fileExt = file.extension;
+    const fileExt = getFileExt(file);
     const fileMime = file.mimetype;
     if(allowedImages.extensions.includes(fileExt) && allowedImages.mimetypes.includes(fileMime)) {
         cb(null, true);
@@ -121,7 +123,7 @@ export const filterImage = (req, file, cb) => {
 };
 
 export const filterAudio = (req, file, cb)  => {
-    const fileExt = file.extension;
+    const fileExt = getFileExt(file);
     const fileMime = file.mimetype;
 
     if(allowedMusic.extensions.includes(fileExt) && allowedMusic.extensions.mimetypes.includes(fileMime)) {
@@ -132,7 +134,7 @@ export const filterAudio = (req, file, cb)  => {
 };
 
 export const filterZip = (req, file, cb) => {
-    const fileExt = file.extension;
+    const fileExt = getFileExt(file);
     const fileMime = file.mimetype;
 
     if (allowedZips.extenstions.includes(fileExt) && allowedZips.mimetypes.includes(fileMime)) {
@@ -143,7 +145,7 @@ export const filterZip = (req, file, cb) => {
 }
 
 export const filterFile = (req, file, cb) => {
-    const fileExt = file.extension;
+    const fileExt = getFileExt(file);
     const fileMime = file.mimetype;
 
     if (allowedFiles.extenstions.includes(fileExt) || allowedFiles.mimetypes.includes(fileMime)) {
@@ -209,41 +211,43 @@ const fileStorage = multer.diskStorage({
 });
 
 export const uploadVideo = multer({
-    vidStorage,
+    storage:vidStorage,
     fileFilter: filterVideos,
     limits:{
         fileSize: 100 * 1024 * 1024,
-        file: 3
+        files: 3
     }
 }).array('videos');
 
 export const uploadImg = multer({
-    imgStorage,
+    storage:imgStorage,
     fileFilter: filterImage,
     limits: {
         fileSize: 50 * 1024 *1024,
         files: 3
     }
 }).array('images');
+
 export const uploadAudio = multer({
-    AudioStorage,
+    storage:AudioStorage,
     fileFilter: filterAudio,
     limits:{
         fileSize: 100 * 1024 * 1024,
-        file: 3
+        files: 3
     }
 }).array('audio');
 
 export const uploadZip = multer({
-    zipStorage,
+    storage:zipStorage,
     fileFilter: filterZip,
     limits: {
         fileSize: 50 * 1024 *1024,
         files: 3
     }
 }).array('zip');
+
 export const uploadFile = multer({
-    fileStorage,
+    storage:fileStorage,
     fileFilter: filterFile,
     limits: {
         fileSize: 50 * 1024 *1024,

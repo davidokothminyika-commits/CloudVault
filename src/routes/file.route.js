@@ -2,15 +2,15 @@ import express from 'express';
 import { deleteFile, downloadFile, listTrash, myFile, myFiles, renameFile, restoreTrash, trashFile, upload1File } from '../controllers/file.controller.js';
 import { verifyToken } from '../middleware/auth.middleware.js';
 import { errorHandler } from '../middleware/errorHandler.middleware.js';
-import { uploadAudio, uploadFile, uploadImg } from '../middleware/upload.middleware.js';
+import { uploadAudio, uploadFile, uploadImg, uploadVideo, uploadZip } from '../middleware/upload.middleware.js';
 
 const router = express.Router();
 
-router.post('/files/file', verifyToken,uploadFile, upload1File);
-router.post('/files/audio', verifyToken,uploadAudio, upload1File);
-router.post('/files/image', verifyToken,uploadImg, upload1File);
-router.post('/files/zip', verifyToken,uploadFile, upload1File);
-router.post('/files/video', verifyToken,uploadFile, upload1File);
+router.post('/files/file', verifyToken, uploadFile, upload1File);
+router.post('/files/audio', verifyToken, uploadAudio, upload1File);
+router.post('/files/image', verifyToken, uploadImg, upload1File);
+router.post('/files/zip', verifyToken, uploadZip, upload1File);
+router.post('/files/video', verifyToken, uploadVideo, upload1File);
 router.delete('/files/:id/trash', verifyToken, trashFile);///trash
 router.delete('/files/:id/delete', verifyToken, deleteFile);
 router.get('/files/trash', verifyToken, listTrash);

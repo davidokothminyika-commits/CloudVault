@@ -17,13 +17,20 @@ const allowedImages = Object.freeze({
         '.jpg',
         '.png',
         '.gif',
-        '.webp'
+        '.webp',
+        '.bmp',
+        '.tif',
+        '.tiff',
+        '.avif'
     ],
     mimetypes: [
         'image/jpeg',
         'image/png',
         'image/gif',
-        'image/webp'
+        'image/webp',
+        'image/bmp',
+        'image/tiff',
+        'image/avif'
         ]
 });
 
@@ -33,15 +40,18 @@ const allowedMusic = Object.freeze({
         '.wav',
         '.ogg',
         '.m4a',
-        '.flac'
+        '.flac',
+        '.aac'
     ],
     mimetypes: [
         'audio/mpeg',
         'audio/wav',
+        'audio/x-wav',
         'audio/ogg',
         'audio/x-m4a',
-        'audio/flac',
-        
+        'audio/mp4',
+        'audio/aac',
+        'audio/flac'
     ]
 });
 
@@ -50,13 +60,32 @@ const allowedFiles = Object.freeze({
         '.pdf',
         '.txt',
         '.doc',
-        '.docx'
+        '.docx',
+        '.rtf',
+        '.odt',
+        '.xls',
+        '.xlsx',
+        '.ods',
+        '.ppt',
+        '.pptx',
+        '.odp',
+        '.csv'
     ],
     mimetypes: [
         'application/pdf', 
         'text/plain', 
         'application/msword', 
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/rtf',
+        'text/rtf',
+        'application/vnd.oasis.opendocument.text',
+        'application/vnd.ms-excel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.oasis.opendocument.spreadsheet',
+        'application/vnd.ms-powerpoint',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'application/vnd.oasis.opendocument.presentation',
+        'text/csv'
     ]
 });
 // const fileExt = file.extension.toLowerCase();
@@ -67,25 +96,35 @@ const allowedZips = Object.freeze({
         '.zip',
         '.tar',
         '.gz',
-        '.7z'
+        '.7z',
+        '.tgz',
+        '.bz2',
+        '.xz'
     ],
     mimetypes: [
         'application/zip', 
+        'application/x-zip-compressed',
         'application/x-tar', 
         'application/gzip', 
-        'application/x-7z-compressed'
+        'application/x-gzip',
+        'application/x-7z-compressed',
+        'application/x-bzip2',
+        'application/x-xz'
     ]
 });
 
 const allowedVideos = Object.freeze({
-  extension: [
+  extensions: [
     '.mp4',
     '.mpeg',
     '.ogv',
     '.webm',
     '.mov',
     '.avi',
-    '.flv'
+    '.flv',
+    '.mkv',
+    '.wmv',
+    '.m4v'
 ],
   mimetypes: [
     'video/mp4',
@@ -94,94 +133,56 @@ const allowedVideos = Object.freeze({
     'video/webm',
     'video/quicktime',
     'video/x-msvideo',
-    'video/x-flv'
+    'video/x-flv',
+    'video/x-matroska',
+    'video/x-ms-wmv',
+    'video/x-m4v'
 ]
   
 });
 
 const getFileExt = (file) => path.extname(file.originalname).toLowerCase();
 
-export const filterVideos = (req, file, cb) => {
-    const videoMime = file.mimetype;
-    const videoExt = getFileExt(file);
-
-    if(allowedVideos.mimetypes.includes(videoMime) && allowedVideos.extension.includes(videoExt)) {
-        cb(null, true);
-    } 
-    const error = new Error(
-        "Unsupported video format. Please upload a supported video file."
-    );
-
-    error.code = "INVALID_VIDEO_TYPE";
-
-    return cb(error);
-
-};
-
-export const filterImage = (req, file, cb) => {
+const createFileFilter = (allowedTypes, code, message) => (req, file, cb) => {
     const fileExt = getFileExt(file);
-    const fileMime = file.mimetype;
-    console.log(fileExt);
-    console.log(fileMime);
-    if(allowedImages.extensions.includes(fileExt) && allowedImages.mimetypes.includes(fileMime)) {
-        cb(null, true);
-    } 
-    const error = new Error(
-        "Unsupported image format. Please upload a supported image file."
-    );
+    if (allowedTypes.extensions.includes(fileExt) || allowedTypes.mimetypes.includes(file.mimetype)) {
+        return cb(null, true);
+    }
 
-    error.code = "INVALID_IMAGE_TYPE";
-
+    const error = new Error(message);
+    error.code = code;
     return cb(error);
 };
 
-export const filterAudio = (req, file, cb)  => {
-    const fileExt = getFileExt(file);
-    const fileMime = file.mimetype;
+export const filterVideos = createFileFilter(
+    allowedVideos,
+    "INVALID_VIDEO_TYPE",
+    "Unsupported video format. Please upload a supported video file."
+);
 
-    if(allowedMusic.extensions.includes(fileExt) && allowedMusic.mimetypes.includes(fileMime)) {
-        cb(null, true);
-    } 
-    const error = new Error(
-        "Unsupported audio format. Please upload a supported audio file."
-    );
+export const filterImage = createFileFilter(
+    allowedImages,
+    "INVALID_IMAGE_TYPE",
+    "Unsupported image format. Please upload a supported image file."
+);
 
-    error.code = "INVALID_AUDIO_TYPE";
+export const filterAudio = createFileFilter(
+    allowedMusic,
+    "INVALID_AUDIO_TYPE",
+    "Unsupported audio format. Please upload a supported audio file."
+);
 
-    return cb(error);
-};
+export const filterZip = createFileFilter(
+    allowedZips,
+    "INVALID_ZIP_TYPE",
+    "Unsupported zip format. Please upload a supported archive file."
+);
 
-export const filterZip = (req, file, cb) => {
-    const fileExt = getFileExt(file);
-    const fileMime = file.mimetype;
-
-    if (allowedZips.extensions.includes(fileExt) && allowedZips.mimetypes.includes(fileMime)) {
-        cb(null, true);
-    } 
-    const error = new Error(
-        "Unsupported zip format. Please upload a supported zip file."
-    );
-
-    error.code = "INVALID_ZIP_TYPE";
-
-    return cb(error);
-}
-
-export const filterFile = (req, file, cb) => {
-    const fileExt = getFileExt(file);
-    const fileMime = file.mimetype;
-
-    if (allowedFiles.extensions.includes(fileExt) && allowedFiles.mimetypes.includes(fileMime)) {
-        cb(null, true);
-    } 
-    const error = new Error(
-        "Unsupported file format. Please upload a supported file."
-    );
-
-    error.code = "INVALID_FILE_TYPE";
-
-    return cb(error);
-};
+export const filterFile = createFileFilter(
+    allowedFiles,
+    "INVALID_FILE_TYPE",
+    "Unsupported file format. Please upload a supported document."
+);
 
 const vidStorage = multer.diskStorage({
     destination: (req, file, cb) => {
@@ -243,42 +244,37 @@ export const uploadVideo = multer({
     fileFilter: filterVideos,
     limits:{
         fileSize: 100 * 1024 * 1024,
-        files: 3
     }
-}).array('videos');
+}).single('videos');
 
 export const uploadImg = multer({
     storage:imgStorage,
     fileFilter: filterImage,
     limits: {
         fileSize: 50 * 1024 *1024,
-        files: 3
     }
-}).array('images');
+}).single('images');
 
 export const uploadAudio = multer({
     storage:AudioStorage,
     fileFilter: filterAudio,
     limits:{
         fileSize: 100 * 1024 * 1024,
-        files: 3
     }
-}).array('audio');
+}).single('audio');
 
 export const uploadZip = multer({
     storage:zipStorage,
     fileFilter: filterZip,
     limits: {
         fileSize: 50 * 1024 *1024,
-        files: 3
     }
-}).array('zip');
+}).single('zip');
 
 export const uploadFile = multer({
     storage:fileStorage,
     fileFilter: filterFile,
     limits: {
-        fileSize: 50 * 1024 *1024,
-        files: 3
+        fileSize: 50 * 1024 * 1024,
     }
-}).array('file');
+}).single('file');

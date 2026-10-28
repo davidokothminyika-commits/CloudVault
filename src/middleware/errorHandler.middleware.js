@@ -48,7 +48,7 @@ export const errorHandler = (err, req, res, next) => {
             return res.status(413).json({
                 success: false,
                 code: err.code,
-                message: "The audio file is too large."
+                message: "The uploaded file exceeds the allowed size."
             });
         }
 

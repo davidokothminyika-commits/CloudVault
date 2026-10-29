@@ -367,7 +367,8 @@ export const myFiles = async (req, res) => {
     const sortBy = req.query.sort_by || 'created_at';
     const order = req.query.order || 'DESC';
     const searchQuery = req.query.search || '';
-    const fileType = req.query.type || '';
+    const raw = req.query.type || '';
+    const fileType = typeof raw === "string" ? raw.trim() : "";
 
     const allowedColumns = {
         name: 'original_name',
@@ -376,53 +377,63 @@ export const myFiles = async (req, res) => {
     };
 
     const allowedTypes = {
-        images: ['image/jpeg',
-        'image/png',
-        'image/gif',
-        'image/webp',
-        'image/bmp',
-        'image/tiff',
-        'image/avif'],
-        videos:['video/mp4',
-    'video/mpeg',
-    'video/ogg',
-    'video/webm',
-    'video/quicktime',
-    'video/x-msvideo',
-    'video/x-flv',
-    'video/x-matroska',
-    'video/x-ms-wmv',
-    'video/x-m4v'],
-        audio:['audio/mpeg',
-        'audio/wav',
-        'audio/x-wav',
-        'audio/ogg',
-        'audio/x-m4a',
-        'audio/mp4',
-        'audio/aac',
-        'audio/flac'],
-        files:['application/pdf', 
-        'text/plain', 
-        'application/msword', 
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'application/rtf',
-        'text/rtf',
-        'application/vnd.oasis.opendocument.text',
-        'application/vnd.ms-excel',
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'application/vnd.oasis.opendocument.spreadsheet',
-        'application/vnd.ms-powerpoint',
-        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-        'application/vnd.oasis.opendocument.presentation',
-        'text/csv'],
-        zip: ['application/zip', 
-        'application/x-zip-compressed',
-        'application/x-tar', 
-        'application/gzip', 
-        'application/x-gzip',
-        'application/x-7z-compressed',
-        'application/x-bzip2',
-        'application/x-xz']
+        images: [
+            'image/jpeg',
+            'image/png',
+            'image/gif',
+            'image/webp',
+            'image/bmp',
+            'image/tiff',
+            'image/avif'
+        ],
+        videos:[
+            'video/mp4',
+            'video/mpeg',
+            'video/ogg',
+            'video/webm',
+            'video/quicktime',
+            'video/x-msvideo',
+            'video/x-flv',
+            'video/x-matroska',
+            'video/x-ms-wmv',
+            'video/x-m4v'
+            ],
+        audio:[
+            'audio/mpeg',
+            'audio/wav',
+            'audio/x-wav',
+            'audio/ogg',
+            'audio/x-m4a',
+            'audio/mp4',
+            'audio/aac',
+            'audio/flac'
+        ],
+        files:[
+            'application/pdf', 
+            'text/plain', 
+            'application/msword', 
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'application/rtf',
+            'text/rtf',
+            'application/vnd.oasis.opendocument.text',
+            'application/vnd.ms-excel',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'application/vnd.oasis.opendocument.spreadsheet',
+            'application/vnd.ms-powerpoint',
+            'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+            'application/vnd.oasis.opendocument.presentation',
+            'text/csv'
+        ],
+        zip: [
+            'application/zip', 
+            'application/x-zip-compressed',
+            'application/x-tar', 
+            'application/gzip', 
+            'application/x-gzip',
+            'application/x-7z-compressed',
+            'application/x-bzip2',
+            'application/x-xz'
+        ]
     }
 
     const allowedOrders = ['ASC', 'DESC'];

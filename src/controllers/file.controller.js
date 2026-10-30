@@ -664,7 +664,7 @@ export const downloadFile = async (req, res) => {
                 id,
                 storage_name,
                 original_name FROM files
-                WHERE id = ? AND user_id = ?
+                WHERE id = ? AND user_id = ? AND deleted_at IS NULL
                 LIMIT 1`,
                 [fileId, userId]
         );
@@ -758,5 +758,163 @@ export const sortFile = async (req, res) => {
         res.json(rows);
     } catch (err) {
 
+    }
+}
+
+///add to favourites
+export const addFavourite = async (req, res) => {
+    const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
+    const fileId = req.params?.id;
+
+    if (!userId) {
+        return res.status(401).json({
+            success:false,
+            message: "Log in to continue"
+        });
+    }
+
+    if (!/^[1-9]\d*$/.test(fileId)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid file id supplied"
+        });
+    }
+    try{
+        const [result] = await pool.query(
+            `UPDATE files
+                SET is_favorite = TRUE
+                WHERE user_id = ? AND id = ?`,
+                [userId, fileId]
+        );
+
+        if (result.affectedRows === 0) {
+
+            cont [files] = await pool.query(
+                `SELECT id, original_name FROM files
+                    WHERE id = ? AND user_id = ?`,
+                    [fileId, userId]
+            );
+
+            if (files.length === 0 ) {
+                return res.status(404).json({
+                    success: false,
+                    message: "File not found"
+                });
+            }
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "File added to favourites"
+        });
+
+    } catch(error) {
+        console.error("Add favorite error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to add file to favorites"
+        });
+    }
+}
+
+export const removeFavourite = async (req, res) => {
+    const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
+    const fileId = req.params?.id;
+
+    if (!userId) {
+        return res.status(401).json({
+            success:false,
+            message: "Log in to continue"
+        });
+    }
+
+    if (!/^[1-9]\d*$/.test(fileId)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid file id supplied"
+        });
+    }
+    try{
+
+        const [rows] = await pool.query(
+            `UPDATE files
+                SET is_favorite = FALSE
+                WHERE id = ? AND user_id = ?`,
+                [fileId, userId]
+        );
+    
+        if (rows.affectedRows === 0) {
+    
+            const [files] = await pool.query(
+                `SELECT id original_name FROM files
+                    WHERE id = ? AND user_id = ?`,
+                    [fileId, userId]
+            );
+    
+            if (files.length === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "File not Found"
+                });
+            }
+        }
+
+        return res.status(200).json({
+            success: false,
+            message: "File removed from favourites"
+        });
+
+    } catch(error) {
+        console.error("Remove favorite error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to remove file from favorites"
+        });
+    }
+}
+
+export const listFavourite = async (req, res) => {
+    const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
+
+    if (!userId) {
+        return res.status(401).json({
+            success:false,
+            message: "Log in to continue"
+        });
+    }
+
+    try{
+        const [rows] = await pool.query(
+            `SELECT id, original_name, mime_type, created_at, updated_at, is_favorite FROM files
+                WHERE user_id = ?
+                    AND is_favorite = TRUE
+                    AND deleted_at IS NULL`,
+                [userId]
+        );
+
+        if (rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "There is nothing in your favourites list"
+            });
+        }
+
+        const files = rows;
+
+        return res.status(200).json({
+            success: false,
+            message: "Favourite files retrieved",
+            favourites: files
+        });
+
+    } catch(error) {
+        console.error("Unable o fetch favourites", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve files please try again"
+        });
     }
 }

@@ -366,9 +366,10 @@ export const myFiles = async (req, res) => {
 
     const sortBy = req.query.sort_by || 'created_at';
     const order = req.query.order || 'DESC';
-    const searchQuery = req.query.search || '';
+    const searchQuery = typeof req.query.search === "string" ? req.query.search.trim() : "";
+
     const raw = req.query.type || '';
-    const fileType = typeof raw === "string" ? raw.trim() : "";
+    const fileType = typeof(raw) === "string" ? raw.trim().toLowerCase() : "";
 
     const allowedColumns = {
         name: 'original_name',
@@ -376,7 +377,7 @@ export const myFiles = async (req, res) => {
         created_at: 'created_at'
     };
 
-    const allowedTypes = {
+    const allowedTypes = Object.freeze({
         images: [
             'image/jpeg',
             'image/png',
@@ -434,7 +435,9 @@ export const myFiles = async (req, res) => {
             'application/x-bzip2',
             'application/x-xz'
         ]
-    }
+    });
+    const categorySearch = searchQuery.toLowerCase();
+    const knownMimeTypes = Object.values(allowedTypes).flat();
 
     const allowedOrders = ['ASC', 'DESC'];
 
@@ -448,16 +451,46 @@ export const myFiles = async (req, res) => {
             });
         }
 
-    const queryParams = [userId];
-
-    let searchSQL = '';
-
-    if (searchQuery.trim() !=='') {
-        searchSQL = ` AND original_name LIKE ? `;
-
-        queryParams.push(`%${searchQuery.trim()}%`);
+    if (fileType) {
+        if (!Object.prototype.hasOwnProperty.call(allowedTypes, fileType) && fileType !== "other") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid type of file requested!"
+            });
+        }
     }
-    console.log(queryParams);
+
+    const queryParams = [userId];
+    const searchConditions = [];
+
+    const addCategoryCondition = (category) => {
+        if (category === "other") {
+            searchConditions.push(
+                `(mime_type IS NULL OR mime_type NOT IN (${knownMimeTypes.map(() => "?").join(", ")}))`
+            );
+            queryParams.push(...knownMimeTypes);
+            return;
+        }
+
+        const mimeTypes = allowedTypes[category];
+        searchConditions.push(`mime_type IN (${mimeTypes.map(() => "?").join(", ")})`);
+        queryParams.push(...mimeTypes);
+    };
+
+    if (Object.prototype.hasOwnProperty.call(allowedTypes, categorySearch) || categorySearch === "other") {
+        addCategoryCondition(categorySearch);
+    } else if (searchQuery) {
+        searchConditions.push("original_name LIKE ?");
+        queryParams.push(`%${searchQuery}%`);
+    }
+
+    if (fileType) {
+        addCategoryCondition(fileType);
+    }
+
+    const searchSQL = searchConditions.length
+        ? ` AND ${searchConditions.join(" AND ")}`
+        : "";
 
     const [files] = await pool.query(
         `SELECT 
@@ -474,7 +507,6 @@ export const myFiles = async (req, res) => {
                     ORDER BY ${dbSortColumn} ${dbOrder}`,
                 queryParams
     );
-    console.log(files);
 
     if (!files || files.length === 0) {
         return res.status(200).json({

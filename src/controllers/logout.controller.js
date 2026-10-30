@@ -1,8 +1,8 @@
 const cookieOptions = {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: "lax",
-    path: "/"
+    sameSite: 'lax',
+    path: '/'
 };
 
 export const logout = (req, res) => {

@@ -52,7 +52,7 @@ export const getPlanBySlug = (req, res) => {
                 });
             }
         
-        const [plans] = await pool.query(
+        const [plans] =  pool.query(
             `SELECT
                 id,
                 name,
@@ -88,11 +88,11 @@ export const getPlanBySlug = (req, res) => {
         });
     } catch(err) {
         console.error(err.message);
-        console.error(`Failed ro retrive plans`);
+        console.error(`Failed ro retrive the plan`);
 
         return res.status(500).json({
             success: false,
-            message:"Failed to retrive available plans"
+            message:"Failed to retrive the available plan"
         });
     }
 }

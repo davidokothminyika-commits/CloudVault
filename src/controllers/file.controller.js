@@ -223,7 +223,7 @@ export const listTrash = async (req, res) => {
 export const restoreTrash = async (req, res) => {
     const fileId = req.params?.id;
     const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
-   
+    
     if (!userId) {
         return res.status(401).json({
             success: false,

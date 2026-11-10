@@ -1,0 +1,9 @@
+$kind: http-request
+name: http://localhost:5000/api/files/
+description: ""
+url: http://localhost:5000/api/files/
+method: GET
+body:
+  type: json
+  content: ""
+order: 1794314108635

@@ -9,7 +9,7 @@ export const upload1File = async (req, res) => {
     let transactionStarted = false;
     let uploadedFilePath;
 
-    try{
+    try {
         const userId = req.user?.userId ?? req.user?.userid ?? req.user?.id;
         console.log(`From file controller... the user id ${userId} is uploading file `)
         if (!req.file) {
@@ -59,14 +59,14 @@ export const upload1File = async (req, res) => {
                     mime_type,
                     storage_path
                 ) VALUES (?, ?, ?, ?, ?, ?)`,
-                [
-                    userId,
-                    originalFileName,
-                    storeName,
-                    fileSize,
-                    mimetype,
-                    uploadedFilePath
-                ]
+            [
+                userId,
+                originalFileName,
+                storeName,
+                fileSize,
+                mimetype,
+                uploadedFilePath
+            ]
         );
 
         await connection.commit();
@@ -85,7 +85,7 @@ export const upload1File = async (req, res) => {
             }
         });
 
-    } catch(err) {
+    } catch (err) {
         console.error("File upload error:", err);
 
         if (connection && transactionStarted) {
@@ -109,7 +109,7 @@ export const upload1File = async (req, res) => {
         }
 
         return res.status(500).json({
-            success:false,
+            success: false,
             message: "The file failed to upload try again later"
         });
     } finally {
@@ -124,7 +124,7 @@ export const trashFile = async (req, res) => {
 
     if (!/^[1-9]\d*$/.test(fileId)) {
         return res.status(400).json({
-            success:false,
+            success: false,
             message: "Invalid file id supplied"
         });
     }
@@ -133,8 +133,10 @@ export const trashFile = async (req, res) => {
         const [rows] = await pool.query(
             `UPDATE files
                 SET deleted_at = NOW()
-                WHERE user_id = ? AND id = ?`,
-                [userId, fileId]
+                WHERE user_id = ?
+                AND id = ?
+                AND dleted_at IS NULL`,
+            [userId, fileId]
         );
 
         if (rows.affectedRows === 0) {
@@ -223,7 +225,7 @@ export const listTrash = async (req, res) => {
 export const restoreTrash = async (req, res) => {
     const fileId = req.params?.id;
     const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
-    
+
     if (!userId) {
         return res.status(401).json({
             success: false,
@@ -254,7 +256,7 @@ export const restoreTrash = async (req, res) => {
             });
         }
 
-        const file = rows[0];
+        const file = rows[0].affectedRows;
 
         return res.status(200).json({
             success: true,
@@ -262,12 +264,11 @@ export const restoreTrash = async (req, res) => {
             file
         });
 
-    }
-     catch (err) {
+    } catch (err) {
         console.error(err.message);
         return res.status(500).json({
-            success:false,
-            message:"Failed to restore file"
+            success: false,
+            message: "Failed to restore file"
         })
     }
 }
@@ -295,8 +296,8 @@ export const deleteFile = async (req, res) => {
     try {
         const [rows] = await pool.query(
             `SELECT id, user_id, storage_path, file_size
-             FROM files
-             WHERE id = ? AND user_id = ? AND deleted_at IS NOT NULL`,
+            FROM files
+            WHERE id = ? AND user_id = ? AND deleted_at IS NOT NULL`,
             [fileId, userId]
         );
 
@@ -331,7 +332,7 @@ export const deleteFile = async (req, res) => {
         }
         const [result] = await pool.query(
             `DELETE FROM files
-             WHERE id = ? AND user_id = ?`,
+                WHERE id = ? AND user_id = ?`,
             [fileId, userId]
         );
 
@@ -361,139 +362,139 @@ export const deleteFile = async (req, res) => {
 // list your files ==> also here is where we set how we sort our files 
 ///search by file name
 export const myFiles = async (req, res) => {
-    try{
-    const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
+    try {
+        const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
 
-    const sortBy = req.query.sort_by || 'created_at';
-    const order = req.query.order || 'DESC';
-    const searchQuery = typeof req.query.search === "string" ? req.query.search.trim() : "";
+        const sortBy = req.query.sort_by || 'created_at';
+        const order = req.query.order || 'DESC';
+        const searchQuery = typeof req.query.search === "string" ? req.query.search.trim() : "";
 
-    const raw = req.query.type || '';
-    const fileType = typeof(raw) === "string" ? raw.trim().toLowerCase() : "";
+        const raw = req.query.type || '';
+        const fileType = typeof (raw) === "string" ? raw.trim().toLowerCase() : "";
 
-    const allowedColumns = {
-        name: 'original_name',
-        size: 'file_size',
-        created_at: 'created_at'
-    };
+        const allowedColumns = {
+            name: 'original_name',
+            size: 'file_size',
+            created_at: 'created_at'
+        };
 
-    const allowedTypes = Object.freeze({
-        images: [
-            'image/jpeg',
-            'image/png',
-            'image/gif',
-            'image/webp',
-            'image/bmp',
-            'image/tiff',
-            'image/avif'
-        ],
-        videos:[
-            'video/mp4',
-            'video/mpeg',
-            'video/ogg',
-            'video/webm',
-            'video/quicktime',
-            'video/x-msvideo',
-            'video/x-flv',
-            'video/x-matroska',
-            'video/x-ms-wmv',
-            'video/x-m4v'
+        const allowedTypes = Object.freeze({
+            images: [
+                'image/jpeg',
+                'image/png',
+                'image/gif',
+                'image/webp',
+                'image/bmp',
+                'image/tiff',
+                'image/avif'
             ],
-        audio:[
-            'audio/mpeg',
-            'audio/wav',
-            'audio/x-wav',
-            'audio/ogg',
-            'audio/x-m4a',
-            'audio/mp4',
-            'audio/aac',
-            'audio/flac'
-        ],
-        files:[
-            'application/pdf', 
-            'text/plain', 
-            'application/msword', 
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            'application/rtf',
-            'text/rtf',
-            'application/vnd.oasis.opendocument.text',
-            'application/vnd.ms-excel',
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'application/vnd.oasis.opendocument.spreadsheet',
-            'application/vnd.ms-powerpoint',
-            'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-            'application/vnd.oasis.opendocument.presentation',
-            'text/csv'
-        ],
-        zip: [
-            'application/zip', 
-            'application/x-zip-compressed',
-            'application/x-tar', 
-            'application/gzip', 
-            'application/x-gzip',
-            'application/x-7z-compressed',
-            'application/x-bzip2',
-            'application/x-xz'
-        ]
-    });
-    const categorySearch = searchQuery.toLowerCase();
-    const knownMimeTypes = Object.values(allowedTypes).flat();
+            videos: [
+                'video/mp4',
+                'video/mpeg',
+                'video/ogg',
+                'video/webm',
+                'video/quicktime',
+                'video/x-msvideo',
+                'video/x-flv',
+                'video/x-matroska',
+                'video/x-ms-wmv',
+                'video/x-m4v'
+            ],
+            audio: [
+                'audio/mpeg',
+                'audio/wav',
+                'audio/x-wav',
+                'audio/ogg',
+                'audio/x-m4a',
+                'audio/mp4',
+                'audio/aac',
+                'audio/flac'
+            ],
+            files: [
+                'application/pdf',
+                'text/plain',
+                'application/msword',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'application/rtf',
+                'text/rtf',
+                'application/vnd.oasis.opendocument.text',
+                'application/vnd.ms-excel',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'application/vnd.oasis.opendocument.spreadsheet',
+                'application/vnd.ms-powerpoint',
+                'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                'application/vnd.oasis.opendocument.presentation',
+                'text/csv'
+            ],
+            zip: [
+                'application/zip',
+                'application/x-zip-compressed',
+                'application/x-tar',
+                'application/gzip',
+                'application/x-gzip',
+                'application/x-7z-compressed',
+                'application/x-bzip2',
+                'application/x-xz'
+            ]
+        });
+        const categorySearch = searchQuery.toLowerCase();
+        const knownMimeTypes = Object.values(allowedTypes).flat();
 
-    const allowedOrders = ['ASC', 'DESC'];
+        const allowedOrders = ['ASC', 'DESC'];
 
-    const dbSortColumn = allowedColumns[sortBy] || 'created_at';
-    const dbOrder = allowedOrders.includes(order.toUpperCase()) ? order.toUpperCase() : 'ASC';
+        const dbSortColumn = allowedColumns[sortBy] || 'created_at';
+        const dbOrder = allowedOrders.includes(order.toUpperCase()) ? order.toUpperCase() : 'ASC';
 
-    if (!userId) {
+        if (!userId) {
             return res.status(401).json({
                 success: false,
                 message: "You must be logged in to continue"
             });
         }
 
-    if (fileType) {
-        if (!Object.prototype.hasOwnProperty.call(allowedTypes, fileType) && fileType !== "other") {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid type of file requested!"
-            });
-        }
-    }
-
-    const queryParams = [userId];
-    const searchConditions = [];
-
-    const addCategoryCondition = (category) => {
-        if (category === "other") {
-            searchConditions.push(
-                `(mime_type IS NULL OR mime_type NOT IN (${knownMimeTypes.map(() => "?").join(", ")}))`
-            );
-            queryParams.push(...knownMimeTypes);
-            return;
+        if (fileType) {
+            if (!Object.prototype.hasOwnProperty.call(allowedTypes, fileType) && fileType !== "other") {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid type of file requested!"
+                });
+            }
         }
 
-        const mimeTypes = allowedTypes[category];
-        searchConditions.push(`mime_type IN (${mimeTypes.map(() => "?").join(", ")})`);
-        queryParams.push(...mimeTypes);
-    };
+        const queryParams = [userId];
+        const searchConditions = [];
 
-    if (Object.prototype.hasOwnProperty.call(allowedTypes, categorySearch) || categorySearch === "other") {
-        addCategoryCondition(categorySearch);
-    } else if (searchQuery) {
-        searchConditions.push("original_name LIKE ?");
-        queryParams.push(`%${searchQuery}%`);
-    }
+        const addCategoryCondition = (category) => {
+            if (category === "other") {
+                searchConditions.push(
+                    `(mime_type IS NULL OR mime_type NOT IN (${knownMimeTypes.map(() => "?").join(", ")}))`
+                );
+                queryParams.push(...knownMimeTypes);
+                return;
+            }
 
-    if (fileType) {
-        addCategoryCondition(fileType);
-    }
+            const mimeTypes = allowedTypes[category];
+            searchConditions.push(`mime_type IN (${mimeTypes.map(() => "?").join(", ")})`);
+            queryParams.push(...mimeTypes);
+        };
 
-    const searchSQL = searchConditions.length
-        ? ` AND ${searchConditions.join(" AND ")}`
-        : "";
+        if (Object.prototype.hasOwnProperty.call(allowedTypes, categorySearch) || categorySearch === "other") {
+            addCategoryCondition(categorySearch);
+        } else if (searchQuery) {
+            searchConditions.push("original_name LIKE ?");
+            queryParams.push(`%${searchQuery}%`);
+        }
 
-    const [files] = await pool.query(
-        `SELECT 
+        if (fileType) {
+            addCategoryCondition(fileType);
+        }
+
+        const searchSQL = searchConditions.length
+            ? ` AND ${searchConditions.join(" AND ")}`
+            : "";
+
+        const [files] = await pool.query(
+            `SELECT 
             id,
             original_name,
             storage_name,
@@ -505,24 +506,24 @@ export const myFiles = async (req, res) => {
                 WHERE deleted_at IS NULL AND user_id = ?
                 ${searchSQL}
                     ORDER BY ${dbSortColumn} ${dbOrder}`,
-                queryParams
-    );
+            queryParams
+        );
 
-    if (!files || files.length === 0) {
+        if (!files || files.length === 0) {
+            return res.status(200).json({
+                success: false,
+                message: "No files uploaded yet"
+            });
+        }
+
         return res.status(200).json({
-            success: false,
-            message: "No files uploaded yet"
+            success: true,
+            message: "File retrieved successfully",
+            count: files.length,
+            files
         });
-    }
 
-    return res.status(200).json({
-        success: true,
-        message: "File retrieved successfully",
-        count: files.length,
-        files
-    });
-
-    } catch(err) {
+    } catch (err) {
         console.error(err.message);
         return res.status(500).json({
             success: false,
@@ -533,25 +534,25 @@ export const myFiles = async (req, res) => {
 
 ///Search fot the specific file
 export const myFile = async (req, res) => {
-    try{
-    const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
-    const fileId = req.params?.id;
+    try {
+        const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
+        const fileId = req.params?.id;
 
-    if (!userId) {
-        return res.status(401).json({
-            success: false,
-            message: "You must be logged in to continue"
-        });
-    }
-    if (!fileId) {
-        return res.status(401).json({
-            success: false,
-            message: "You must input a file id/name to look for"
-        });
-    }
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: "You must be logged in to continue"
+            });
+        }
+        if (!fileId) {
+            return res.status(401).json({
+                success: false,
+                message: "You must input a file id/name to look for"
+            });
+        }
 
-    const [files] = await pool.query(
-        `SELECT 
+        const [files] = await pool.query(
+            `SELECT 
             id,
             original_name,
             storage_name,
@@ -561,26 +562,26 @@ export const myFile = async (req, res) => {
                 FROM files
                 WHERE user_id = ? AND id = ?
                     ORDER BY created_at DESC`,
-                [userId, fileId]
-                    
-    );
+            [userId, fileId]
 
-    if (!files || files.length === 0) {
+        );
+
+        if (!files || files.length === 0) {
+            return res.status(200).json({
+                success: false,
+                message: "No files uploaded yet"
+            });
+        }
+        const file = files[0];
+
         return res.status(200).json({
-            success: false,
-            message: "No files uploaded yet"
+            success: true,
+            message: "File retrieved successfully",
+            count: file.length,
+            file
         });
-    }
-    const file = files[0];
 
-    return res.status(200).json({
-        success: true,
-        message: "File retrieved successfully",
-        count: file.length,
-        file
-    });
-
-    } catch(err) {
+    } catch (err) {
         console.error(err.message);
         return res.status(500).json({
             success: false,
@@ -591,7 +592,7 @@ export const myFile = async (req, res) => {
 
 ///rename a file patch request
 export const renameFile = async (req, res) => {
-    try{
+    try {
         const fileId = req.params?.id;
         const name = req.body?.name;
         const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
@@ -599,55 +600,55 @@ export const renameFile = async (req, res) => {
         if (!/^[1-9]\d*$/.test(fileId)) {
             return res.status(400).json({
                 success: false,
-                message:"Invalid file id"
+                message: "Invalid file id"
             });
         }
 
         if (!name) {
             return res.status(400).json({
-                success:false,
+                success: false,
                 message: "Invalid file name"
             });
         }
 
-        const [rows ] = await pool.query(
+        const [rows] = await pool.query(
             `UPDATE files
                 SET original_name = ?
                 WHERE id = ? AND user_id = ?
                 LIMIT 1`,
-                [name, fileId, userId]
+            [name, fileId, userId]
         );
 
-        if(rows.affectedRows === 0) {
+        if (rows.affectedRows === 0) {
             return res.status(404).json({
-                success:false,
+                success: false,
                 message: "failed to update the file name"
             });
         }
         const file = rows[0];
 
         return res.status(200).json({
-            success:true,
+            success: true,
             message: "File name update successful",
             file: file
         });
 
     } catch (err) {
         console.error(err.message);
-        
-        
+
+
         return res.status(500).json({
             success: false,
-            message:"failed to update file name"
+            message: "failed to update file name"
         });
         throw err;
     }
-    
+
 }
 //download a file
 
 export const downloadFile = async (req, res) => {
-    try{
+    try {
         const uploadFileDirectory = path.resolve(uploadDirectory, "file");
         const userId = req.user?.id ?? req.user?.Id ?? req.user?.userid ?? req.user?.userId;
         const fileId = req.params?.id;
@@ -666,7 +667,7 @@ export const downloadFile = async (req, res) => {
                 original_name FROM files
                 WHERE id = ? AND user_id = ? AND deleted_at IS NULL
                 LIMIT 1`,
-                [fileId, userId]
+            [fileId, userId]
         );
 
         if (!files || files.length === 0) {
@@ -687,7 +688,7 @@ export const downloadFile = async (req, res) => {
                 message: "Stored File is Invalid"
             });
         }
-/// Check if the file exists before initiating download
+        /// Check if the file exists before initiating download
         //  try {
         //     await fs.promises.access(filePath, fs.constants.R_OK);
         // } catch {
@@ -715,10 +716,10 @@ export const downloadFile = async (req, res) => {
                     });
                 }
             }
-    
+
         )
 
-    } catch(err) {
+    } catch (err) {
         console.error("Download file error:", err);
 
         if (res.headersSent) {
@@ -728,21 +729,21 @@ export const downloadFile = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Unable to download the file"
-        }); 
+        });
     }
 }
 
 ///sorting by upload_date, file_size, or name.
 export const sortFile = async (req, res) => {
-    try{
+    try {
         const sortBy = req.query.sortBy || 'created_at';
         const order = (req.query.order || 'desc').toLowerCase();
 
         const allowedColumns = ['name', 'file_size', 'created_at'];
         const allowedOrders = ['asc', 'desc'];
 
-         if (!allowedColumns.includes(sortBy)) {
-        return res.status(400).json({ error: 'Invalid sortBy column' });
+        if (!allowedColumns.includes(sortBy)) {
+            return res.status(400).json({ error: 'Invalid sortBy column' });
         }
         if (!allowedOrders.includes(order)) {
             return res.status(400).json({ error: 'Invalid order direction' });
@@ -751,9 +752,9 @@ export const sortFile = async (req, res) => {
         // (SQL column/order identifiers cannot be passed via dynamic placeholders '?', 
         // so we inject them after strict validation above)
         const sql = `SELECT name, file_size, created_at FROM file ORDER BY ${sortBy} ${order}`;
-        
+
         const [rows] = await db.query(sql);
-        
+
         // 4. Return the sorted files
         res.json(rows);
     } catch (err) {
@@ -768,7 +769,7 @@ export const addFavourite = async (req, res) => {
 
     if (!userId) {
         return res.status(401).json({
-            success:false,
+            success: false,
             message: "Log in to continue"
         });
     }
@@ -779,23 +780,23 @@ export const addFavourite = async (req, res) => {
             message: "Invalid file id supplied"
         });
     }
-    try{
+    try {
         const [result] = await pool.query(
             `UPDATE files
                 SET is_favorite = TRUE
                 WHERE user_id = ? AND id = ?`,
-                [userId, fileId]
+            [userId, fileId]
         );
 
         if (result.affectedRows === 0) {
 
-            cont [files] = await pool.query(
+            cont[files] = await pool.query(
                 `SELECT id, original_name FROM files
                     WHERE id = ? AND user_id = ?`,
-                    [fileId, userId]
+                [fileId, userId]
             );
 
-            if (files.length === 0 ) {
+            if (files.length === 0) {
                 return res.status(404).json({
                     success: false,
                     message: "File not found"
@@ -808,7 +809,7 @@ export const addFavourite = async (req, res) => {
             message: "File added to favourites"
         });
 
-    } catch(error) {
+    } catch (error) {
         console.error("Add favorite error:", error);
 
         return res.status(500).json({
@@ -824,7 +825,7 @@ export const removeFavourite = async (req, res) => {
 
     if (!userId) {
         return res.status(401).json({
-            success:false,
+            success: false,
             message: "Log in to continue"
         });
     }
@@ -835,23 +836,23 @@ export const removeFavourite = async (req, res) => {
             message: "Invalid file id supplied"
         });
     }
-    try{
+    try {
 
         const [rows] = await pool.query(
             `UPDATE files
                 SET is_favorite = FALSE
                 WHERE id = ? AND user_id = ?`,
-                [fileId, userId]
+            [fileId, userId]
         );
-    
+
         if (rows.affectedRows === 0) {
-    
+
             const [files] = await pool.query(
                 `SELECT id original_name FROM files
                     WHERE id = ? AND user_id = ?`,
-                    [fileId, userId]
+                [fileId, userId]
             );
-    
+
             if (files.length === 0) {
                 return res.status(404).json({
                     success: false,
@@ -865,7 +866,7 @@ export const removeFavourite = async (req, res) => {
             message: "File removed from favourites"
         });
 
-    } catch(error) {
+    } catch (error) {
         console.error("Remove favorite error:", error);
 
         return res.status(500).json({
@@ -880,18 +881,18 @@ export const listFavourite = async (req, res) => {
 
     if (!userId) {
         return res.status(401).json({
-            success:false,
+            success: false,
             message: "Log in to continue"
         });
     }
 
-    try{
+    try {
         const [rows] = await pool.query(
             `SELECT id, original_name, mime_type, created_at, updated_at, is_favorite FROM files
                 WHERE user_id = ?
                     AND is_favorite = TRUE
                     AND deleted_at IS NULL`,
-                [userId]
+            [userId]
         );
 
         if (rows.length === 0) {
@@ -909,7 +910,7 @@ export const listFavourite = async (req, res) => {
             favourites: files
         });
 
-    } catch(error) {
+    } catch (error) {
         console.error("Unable o fetch favourites", error.message);
 
         return res.status(500).json({

@@ -1,0 +1,1 @@
+// Handles user operations such as restoring files and manually emptying Trash

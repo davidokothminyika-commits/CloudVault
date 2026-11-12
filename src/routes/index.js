@@ -7,6 +7,7 @@ import { resetPassword, validateCode, validateEmail } from '../controllers/passw
 import { user, users } from '../controllers/users.controller.js';
 import { verifyToken } from '../middleware/auth.middleware.js';
 import file from './file.route.js';
+import payments from './payments.routes.js';
 import plans from './plans.route.js';
 import profileRoute from './profile.Routes.js';
 import { refreshAccessToken } from './refreshToken.route.js';
@@ -30,5 +31,6 @@ router.post('/auth/validatecode', validateCode);
 router.post('/auth/reset-password', resetPassword);
 router.use(file);
 router.use(plans);
+router.use(payments);
 
 export default router;

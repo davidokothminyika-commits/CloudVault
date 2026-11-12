@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import path from 'path';
 import { testConnection } from './config/db.js';
+import { startTrashCleanupJob } from './jobs/trashCleanUp.job.js';
 import { verifyToken } from './middleware/auth.middleware.js';
 import apiRoutes from './routes/index.js';
 
@@ -101,6 +102,7 @@ async function startServer() {
         res.sendFile(path.join(import.meta.dirname, '..', 'public/404.html'));
     })
 
+    startTrashCleanupJob();
     const server = app.listen(PORT, () => {
         console.log('');
         console.log('  ' + appName);

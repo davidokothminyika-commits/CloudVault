@@ -1,12 +1,12 @@
 import express from "express";
-import { verifyToken } from "../middleware/verifyToken.js";
+import { verifyToken } from '../middleware/auth.middleware.js';
 
 import {
     checkout,
     completePayment,
     failPayment,
     paymentHistory
-} from "../controllers/paymentsController.js";
+} from "../controllers/payments.controller.js";
 
 const router = express.Router();
 
@@ -14,7 +14,7 @@ const router = express.Router();
 router.use(verifyToken);
 
 // Payment history is available in development and production.
-router.get("/history", paymentHistory);
+router.get("payments/history", paymentHistory);
 
 // Mock payment operations are development-only.
 const mockOnly = (req, res, next) => {
@@ -28,9 +28,9 @@ const mockOnly = (req, res, next) => {
     next();
 };
 
-router.post("/mock/checkout", mockOnly, checkout);
-router.post("/mock/:id/complete", mockOnly, completePayment);
-router.post("/mock/:id/fail", mockOnly, failPayment);
+router.post("payments/mock/checkout", mockOnly, checkout);
+router.post("payments/mock/:id/complete", mockOnly, completePayment);
+router.post("payments/mock/:id/fail", mockOnly, failPayment);
 
 export default router;
 

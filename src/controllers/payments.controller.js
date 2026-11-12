@@ -4,7 +4,7 @@ import {
     createMockPayment,
     failMockPayment,
     getUserPaymentHistory
-} from "../services/paymentService.js";
+} from "../services/payments.service.js";
 
 const getUserId = (req) =>
     req.user?.id ??

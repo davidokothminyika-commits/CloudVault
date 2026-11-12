@@ -1,7 +1,7 @@
 // Schedules the cleanup to run automatically
 
 import cron from "node-cron";
-import { cleanupExpiredTrash } from "../services/trashCleanupService.js";
+import { cleanupExpiredTrash } from "../services/trashCleanUp.service.js";
 
 let cleanupRunning = false;
 

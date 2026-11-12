@@ -99,9 +99,9 @@ const permanentlyDeleteFile = async (fileId) => {
         // or the physical file is already missing.
         const [result] = await connection.query(
             `DELETE FROM files
-             WHERE id = ?
-             AND deleted_at IS NOT NULL
-             AND deleted_at <= DATE_SUB(NOW(), INTERVAL ? DAY)`,
+                WHERE id = ?
+                AND deleted_at IS NOT NULL
+                AND deleted_at <= DATE_SUB(NOW(), INTERVAL ? DAY)`,
             [fileId, RETENTION_DAYS]
         );
 
@@ -126,6 +126,11 @@ const permanentlyDeleteFile = async (fileId) => {
  * Find expired files and process them in batches.
  */
 export const cleanupExpiredTrash = async () => {
+    const stats = await fs.stat(storageRoot);
+
+    if (!stats.isDirectory()) {
+        throw new Error("CloudVault storage directory is unavailable");
+    }
     if (
         !Number.isInteger(RETENTION_DAYS) ||
         RETENTION_DAYS < 1
@@ -135,11 +140,11 @@ export const cleanupExpiredTrash = async () => {
 
     const [expiredFiles] = await pool.query(
         `SELECT id
-         FROM files
-         WHERE deleted_at IS NOT NULL
-         AND deleted_at <= DATE_SUB(NOW(), INTERVAL ? DAY)
-         ORDER BY deleted_at ASC
-         LIMIT ?`,
+            FROM files
+            WHERE deleted_at IS NOT NULL
+            AND deleted_at <= DATE_SUB(NOW(), INTERVAL ? DAY)
+            ORDER BY deleted_at ASC
+            LIMIT ?`,
         [RETENTION_DAYS, BATCH_SIZE]
     );
 
